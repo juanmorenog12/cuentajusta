@@ -1,4 +1,9 @@
 # Historial
+## 0.8 beta
+- Rediseño premium responsive, navegación en cinco pasos, vista completa opcional y total visible en cabecera.
+- Texto para compartir con productos por persona, subtotal, propina, impuestos, recargos y total individual; verificación contra el cálculo existente.
+- Motor de cálculo, parser, OCR multifoto y separación de unidades sin cambios.
+- Caché PWA actualizada. Validación real en Safari y OCR pendientes.
 ## 0.7 beta
 - Separación automática de cantidades importadas en unidades asignables individualmente.
 - Conservación exacta de centavos y del subtotal de cada línea; reparto del residuo de redondeo entre unidades.
