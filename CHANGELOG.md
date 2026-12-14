@@ -1,4 +1,9 @@
 # Historial
+## 0.14 beta
+- Etiquetas financieras OCR tolerantes a errores comunes, incluso sin subtotal anterior; cantidades laterales dudosas se señalan en avisos.
+- Avisos de impuestos y propinas anómalos, diferencia de total y sugerencia de corrección de un cargo cuando una edición plausible y única reconcilia el total. Sin cambios monetarios automáticos.
+- Escaneos sin subtotal o total requieren introducir los valores o confirmación manual adicional. Procedencia de importación conservada en borradores opt-in.
+- 972 regression checks passed (mock DOM).. Validación en navegador real pendiente.
 ## 0.13 beta
 - Limpieza conservadora de columnas de ruido en nombres; cantidades conservadas, reconocimiento de cargos de grupos y variantes OCR de Total.
 - Sugerencia explícita de corrección de un importe anómalo si una sustitución plausible de símbolo monetario reconcilia el subtotal. Nunca modifica importes automáticamente. Diferencias restantes requieren revisión de impuestos, propina y cargos.

@@ -1,4 +1,4 @@
-# Cuenta justa v0.13 beta — GEN-001
+# Cuenta justa v0.14 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
