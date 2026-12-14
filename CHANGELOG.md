@@ -1,4 +1,10 @@
 # Historial
+## 0.11 beta (development)
+- Tema claro/oscuro y preferencia local, compartir desde teléfonos compatibles, consumo en vivo antes de cargos.
+- Nombres únicos (sin distinguir mayúsculas y espacios redundantes), aviso por participante y bloqueo de confirmación; nombres automáticos sin colisiones.
+- Conversión exacta de recargos o aviso si no es posible, invalidación al cambiar asignaciones/cargos, unión conservadora de precios separados y conciliación de descuentos explícitos.
+- Borrador local voluntario sin imágenes ni texto OCR, con restauración y borrado.
+- Pruebas permanentes sin dependencias en tests/regression.cjs. Validación visual, OCR real y compartir en Safari pendientes.
 ## 0.10 beta (development)
 - Interfaz en español e inglés, selector de idioma con banderas y preferencia local.
 - Traducción de navegación, avisos, mensajes OCR, cargos y desglose para compartir. Conserva nombres, productos y texto original de la factura.

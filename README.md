@@ -1,4 +1,4 @@
-# Cuenta justa v0.10 beta — GEN-001
+# Cuenta justa v0.11 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -8,10 +8,13 @@ PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, c
 3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
 4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
 
+## Novedades de v0.11
+Tema claro u oscuro, consumo por persona en vivo, validación de nombres únicos y compartir nativo solo en teléfonos compatibles. Opcionalmente activa el borrador local para recuperar los importes y asignaciones; no se guardan imágenes ni texto OCR. Para pruebas locales ejecuta `node tests/regression.cjs`. El modo de pruebas simula el DOM y no sustituye Safari real.
+
 ## Idioma / Language
 Usa el selector ES/EN en la esquina superior derecha para cambiar entre español e inglés. La preferencia se guarda localmente. El cambio no borra los datos de la cuenta ni traduce los nombres de productos. OCR reconoce inglés y español en ambos modos.
 
-Use the ES/EN flag button in the top-right corner to switch languages. Only the language preference is stored locally; receipt data remains in memory. Both OCR languages remain enabled.
+Use the ES/EN flag button in the top-right corner to switch languages. Language and theme preferences are stored locally. Bill data stays in memory unless you explicitly enable the local draft. Both OCR languages remain enabled.
 
 ## Cargos adicionales
 Cada cargo o descuento muestra su equivalente: importe calculado en dólares cuando se introduce un porcentaje, o porcentaje aproximado del subtotal cuando se introduce un monto fijo.
@@ -29,6 +32,6 @@ Las cantidades reconocidas se separan automáticamente al importar. Cada unidad 
 Añade hasta 12 fotos de una sola factura, ordenadas de arriba hacia abajo. Repite 2–3 líneas entre fotos. Revisa las coincidencias y el total antes de confirmar; si hay un error, restaura el texto sin unir o edítalo. Las imágenes se procesan una a una en memoria.
 
 ## Alcance y privacidad
-La aplicación básica se almacena localmente al cargarla mediante HTTPS. No conserva los datos introducidos si se cierra o recarga. El OCR usa Tesseract.js 6.0.1 (Apache-2.0) desde jsDelivr tras confirmación; pueden descargarse también archivos de motor e idiomas de terceros. El código de la app no envía fotografías a servidores; el OCR externo no fue auditado ni se pudo probar integralmente en el entorno de desarrollo. No se garantiza OCR sin conexión. Usa entrada manual o Live Text si falla. No subas fotos de facturas, claves o información personal al repositorio.
+La aplicación básica se almacena localmente al cargarla mediante HTTPS. No conserva los datos introducidos al cerrar o recargar salvo que el usuario active voluntariamente el borrador local. El OCR usa Tesseract.js 6.0.1 (Apache-2.0) desde jsDelivr tras confirmación; pueden descargarse también archivos de motor e idiomas de terceros. El código de la app no envía fotografías a servidores; el OCR externo no fue auditado ni se pudo probar integralmente en el entorno de desarrollo. No se garantiza OCR sin conexión. Usa entrada manual o Live Text si falla. No subas fotos de facturas, claves o información personal al repositorio.
 
 Documentación: https://github.com/naptha/tesseract.js ; https://docs.github.com/en/pages
