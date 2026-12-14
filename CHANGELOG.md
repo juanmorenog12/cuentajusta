@@ -1,4 +1,8 @@
 # Historial
+## 0.11.2 beta
+- Recuperación conservadora de importes con ruido OCR antes y después del precio; advertencias y texto original conservados.
+- Recorte rectangular opcional por foto, controles táctiles y cuatro bordes ajustables; volver al original sin modificar el archivo. Rotación conserva recorte. Procesamiento local en memoria.
+- 45 regression checks passed (mock DOM).. Validación real del recorte y OCR en teléfonos pendiente.
 ## 0.11.1 beta
 - Consumo pendiente en naranja con fondo sutil; al llegar a cero se muestra en verde con fondo de confirmación. Contador verde al completar todas las asignaciones. Colores adaptados a ambos temas.
 - 28 comprobaciones de regresión en DOM simulado; sin cambios en la aritmética.

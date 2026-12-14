@@ -1,4 +1,4 @@
-# Cuenta justa v0.11.1 beta — GEN-001
+# Cuenta justa v0.11.2 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -27,6 +27,9 @@ Navega por Importar, Personas, Productos, Revisar y Resultado, o elige Ver todo.
 
 ## Asignación por unidad
 Las cantidades reconocidas se separan automáticamente al importar. Cada unidad puede asignarse a una o varias personas, sin alterar el importe total de la línea. Revisa las cantidades y los precios antes de confirmar.
+
+## Recorte opcional
+Usa Recortar en una fotografía para ajustar sus cuatro bordes. Aplicar recorte cambia solo la región usada por OCR; Usar original restaura la fotografía completa. El original nunca se modifica ni se almacena en el borrador. Puedes escanear directamente sin recortar.
 
 ## Facturas largas
 Añade hasta 12 fotos de una sola factura, ordenadas de arriba hacia abajo. Repite 2–3 líneas entre fotos. Revisa las coincidencias y el total antes de confirmar; si hay un error, restaura el texto sin unir o edítalo. Las imágenes se procesan una a una en memoria.
