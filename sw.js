@@ -1,6 +1,6 @@
 // Cache only this app's public, same-origin static assets. Never cache receipts or user input.
 const PREFIX = 'cuenta-justa:' + self.registration.scope + ':';
-const CACHE = PREFIX + 'v0.6.0';
+const CACHE = PREFIX + 'v0.7.0';
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'].map(p=>new URL(p,self.registration.scope).href);
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})());});

@@ -1,4 +1,8 @@
 # Historial
+## 0.7 beta
+- Separación automática de cantidades importadas en unidades asignables individualmente.
+- Conservación exacta de centavos y del subtotal de cada línea; reparto del residuo de redondeo entre unidades.
+- 281 comprobaciones de lógica e integración estática superadas. Pruebas reales de OCR y Safari pendientes.
 ## 0.6 beta
 - Cantidades al final del nombre (× 2 o x 2) y conservación del importe total de línea.
 - Reconocimiento de recargos SR con porcentaje explícito; se usa el importe impreso.

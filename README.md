@@ -1,4 +1,4 @@
-# Cuenta justa v0.6 beta — GEN-001
+# Cuenta justa v0.7 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -7,6 +7,9 @@ PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, c
 2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
 3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
 4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
+
+## Asignación por unidad
+Las cantidades reconocidas se separan automáticamente al importar. Cada unidad puede asignarse a una o varias personas, sin alterar el importe total de la línea. Revisa las cantidades y los precios antes de confirmar.
 
 ## Facturas largas
 Añade hasta 12 fotos de una sola factura, ordenadas de arriba hacia abajo. Repite 2–3 líneas entre fotos. Revisa las coincidencias y el total antes de confirmar; si hay un error, restaura el texto sin unir o edítalo. Las imágenes se procesan una a una en memoria.
