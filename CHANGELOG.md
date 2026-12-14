@@ -1,4 +1,7 @@
 # Historial
+## 0.11.4 beta
+- Recuperación de ruido aislado mediante separación de columnas OCR, sin depender de una lista cerrada de símbolos. Mantiene rechazo de importes ambiguos y avisos de revisión.
+- 117 comprobaciones de regresión en DOM simulado. Sin cambios en motor de cálculo ni recorte.
 ## 0.11.3 beta
 - Recuperación de símbolos monetarios aislados en columnas de ruido OCR, sin aceptar importes ambiguos ni eliminar productos repetidos legítimos.
 - 65 comprobaciones de regresión en DOM simulado. Sin cambios en el cálculo ni recorte.

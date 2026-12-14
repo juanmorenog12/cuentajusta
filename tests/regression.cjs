@@ -59,6 +59,17 @@ function suite(a,check){
  for(const g of ['¥','￥','€','£','¢'])check(a.recoverNoisyPrice('Combo $4.99         7         '+g)==='Combo $4.99','isolated glyph '+g);
  for(const line of ['Pizza $10.00 7 ¥','Pizza $10.00    ¥7','Pizza $10.00    7¥','Pizza $10.00    ¥    €','Pizza $10.00 $12.00 xx','Tip $4.10 20%','Pizza $10.00 extra sauce','Card $12.00 ab','Total $10.00 12.50','$12.00 ab'])check(a.recoverNoisyPrice(line)===null,'ambiguous glyph rejected '+line);
 
+
+ for(const g of ['#','~','/','\\','<','>','*','•','¥','￥','€','£','¢','✓','©','¿','—','☐','°','※','🞄'])check(a.recoverNoisyPrice('Combo $4.99         '+g+'         A')==='Combo $4.99','wide symbol '+g);
+ for(const x of ['Pizza $10.00 7 ¥','Pizza $10.00    ¥7','Pizza $10.00    7¥','Pizza $10.00    ¥    €','Pizza $10.00 $12.00 xx','Tip $4.10 20%','Pizza $10.00 extra sauce','Card $12.00 ab','Total $10.00 12.50','$12.00 ab','Pizza $10.00    12.50','Pizza $10.00    x2','Pizza $10.00    each','Pizza $10.00    /2','Pizza $10.00    EXTRA SAUCE','Pizza $10.00    7    $','Pizza $10.00    12,50','Pizza $10.00    7    @','Pizza $10.00    7    %'])check(a.recoverNoisyPrice(x)===null,'ambiguous '+x);
+ for(const [prefix,tail1,tail2] of [['<','#         A','7        y'],['a','LN','7         ¥'],[';','Y','7       i']]){
+ const p=a.parseReceipt('1 Burger     $12.00     pe\nCombo fries+soda     $4.99     Eo\n'+prefix+'        1 Crispy chicken     $12.00      '+tail1+'\nCombo fries+soda      $4.99      '+tail2+'\n2x Side     $2.00     x\nSubtotal     $35.98     E\nDelivery Fee     $3.00     a\nTax $1.80\nTip $2.00\nTotal     $42.78     É');
+ check(p.items.length===5&&p.items.reduce((v,x)=>v+x.qty,0)===6,'units with varied noise');
+ check(p.items.reduce((v,x)=>v+x.price,0)===3598&&p.sub===3598,'subtotal with varied noise');
+ check(p.total===4278&&p.tax===180&&p.tip===200&&p.fees[0].value===300,'charges with varied noise');
+ check(p.items.filter(x=>x.name==='Combo fries+soda').length===2&&p.items.some(x=>x.name==='Crispy chicken'),'both repeated combos and crispy');
+ }
+
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');
