@@ -1,0 +1,14 @@
+# Cuenta justa v0.4 beta — GEN-001
+
+PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
+
+## Publicar en GitHub Pages (plan Free)
+1. Crea un repositorio NUEVO público, por ejemplo `cuenta-justa`, bajo tu propia cuenta. No uses un repositorio existente. No necesitas GitHub Pro ni introducir datos de pago.
+2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
+3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
+4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
+
+## Alcance y privacidad
+La aplicación básica se almacena localmente al cargarla mediante HTTPS. No conserva los datos introducidos si se cierra o recarga. El OCR usa Tesseract.js 6.0.1 (Apache-2.0) desde jsDelivr tras confirmación; pueden descargarse también archivos de motor e idiomas de terceros. El código de la app no envía fotografías a servidores; el OCR externo no fue auditado ni se pudo probar integralmente en el entorno de desarrollo. No se garantiza OCR sin conexión. Usa entrada manual o Live Text si falla. No subas fotos de facturas, claves o información personal al repositorio.
+
+Documentación: https://github.com/naptha/tesseract.js ; https://docs.github.com/en/pages
