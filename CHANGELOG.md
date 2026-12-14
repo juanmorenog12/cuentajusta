@@ -1,4 +1,10 @@
 # Historial
+## 0.6 beta
+- Cantidades al final del nombre (× 2 o x 2) y conservación del importe total de línea.
+- Reconocimiento de recargos SR con porcentaje explícito; se usa el importe impreso.
+- Reconstrucción conservadora de nombres cortados tras preposiciones.
+- Conserva productos repetidos y verifica diferencias de subtotal y total.
+- 14 comprobaciones de parser e integración superadas; OCR real y Safari pendientes.
 ## 0.5 beta
 - Varias fotos de una misma factura (hasta 12), añadidas desde galería o cámara, con orden, giro y eliminación individuales.
 - OCR secuencial con un único worker y progreso por foto.
