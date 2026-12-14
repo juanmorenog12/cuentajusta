@@ -1,4 +1,7 @@
 # Historial
+## 0.9.1 beta
+- Cada recargo o descuento muestra su equivalencia en dólares o porcentaje del subtotal en tiempo real.
+- Conserva la lógica de cálculo y el modo de reparto de cargos. 60 comprobaciones de lógica e integración estática; validación visual en Safari pendiente.
 ## 0.9 beta
 - Impuestos y propina en dólares o porcentaje del subtotal, con equivalencia en tiempo real y conversión que conserva el importe cuando hay subtotal válido.
 - Precisión de hasta seis decimales en porcentajes; redondeo de importes en centavos. OCR conserva montos impresos en modo fijo.
