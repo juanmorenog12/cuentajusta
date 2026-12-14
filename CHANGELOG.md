@@ -1,4 +1,7 @@
 # Historial
+## 0.12 beta
+- Favorece totales iguales para consumos iguales mediante redistribución de centavos entre cargos, preservando importes y cuotas individuales de redondeo. No garantiza igualdad cuando no se puede alcanzar con ajustes locales. Desglose compartido usa las mismas asignaciones.
+- 921 regression checks passed (mock DOM)..
 ## 0.11.4 beta
 - Recuperación de ruido aislado mediante separación de columnas OCR, sin depender de una lista cerrada de símbolos. Mantiene rechazo de importes ambiguos y avisos de revisión.
 - 117 comprobaciones de regresión en DOM simulado. Sin cambios en motor de cálculo ni recorte.
