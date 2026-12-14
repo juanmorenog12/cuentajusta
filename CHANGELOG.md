@@ -1,4 +1,9 @@
 # Historial
+## 0.9 beta
+- Impuestos y propina en dólares o porcentaje del subtotal, con equivalencia en tiempo real y conversión que conserva el importe cuando hay subtotal válido.
+- Precisión de hasta seis decimales en porcentajes; redondeo de importes en centavos. OCR conserva montos impresos en modo fijo.
+- Desglose y resultado identifican porcentajes ingresados; reparto de propina igual o proporcional y cargos existentes conservados.
+- 214 comprobaciones de lógica y coherencia; validación de sintaxis. Interfaz y OCR real en Safari pendientes de validar.
 ## 0.8.2 beta
 - Reordenación conservadora de capturas cuando una única foto contiene subtotal y total, sin productos, y las otras contienen productos sin resumen.
 - Aviso de orden corregido; casos ambiguos conservan el orden manual y requieren revisión.

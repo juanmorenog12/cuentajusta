@@ -1,4 +1,4 @@
-# Cuenta justa v0.8.2 beta — GEN-001
+# Cuenta justa v0.9 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -7,6 +7,9 @@ PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, c
 2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
 3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
 4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
+
+## Impuestos y propina
+Elige $ o % para cada cargo. El porcentaje se calcula sobre el subtotal de productos, antes de impuestos y demás cargos. Los importes leídos por OCR permanecen fijos inicialmente; cambia a porcentaje si quieres que se recalculen al editar productos. El reparto de propina es independiente de su unidad.
 
 ## Interfaz y desglose
 Navega por Importar, Personas, Productos, Revisar y Resultado, o elige Ver todo. Tras confirmar la revisión, Copiar desglose completo genera un resumen por persona con sus productos, impuestos, propina, recargos y total. Los importes se verifican contra el motor de cálculo.
