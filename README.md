@@ -1,4 +1,4 @@
-# Cuenta justa v0.9.1 beta — GEN-001
+# Cuenta justa v0.10 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -7,6 +7,11 @@ PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, c
 2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
 3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
 4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
+
+## Idioma / Language
+Usa el selector ES/EN en la esquina superior derecha para cambiar entre español e inglés. La preferencia se guarda localmente. El cambio no borra los datos de la cuenta ni traduce los nombres de productos. OCR reconoce inglés y español en ambos modos.
+
+Use the ES/EN flag button in the top-right corner to switch languages. Only the language preference is stored locally; receipt data remains in memory. Both OCR languages remain enabled.
 
 ## Cargos adicionales
 Cada cargo o descuento muestra su equivalente: importe calculado en dólares cuando se introduce un porcentaje, o porcentaje aproximado del subtotal cuando se introduce un monto fijo.

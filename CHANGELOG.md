@@ -1,4 +1,8 @@
 # Historial
+## 0.10 beta (development)
+- Interfaz en español e inglés, selector de idioma con banderas y preferencia local.
+- Traducción de navegación, avisos, mensajes OCR, cargos y desglose para compartir. Conserva nombres, productos y texto original de la factura.
+- Motor OCR, parser y aritmética conservados. Validación de navegador real pendiente.
 ## 0.9.1 beta
 - Cada recargo o descuento muestra su equivalencia en dólares o porcentaje del subtotal en tiempo real.
 - Conserva la lógica de cálculo y el modo de reparto de cargos. 60 comprobaciones de lógica e integración estática; validación visual en Safari pendiente.
