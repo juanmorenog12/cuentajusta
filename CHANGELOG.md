@@ -1,4 +1,7 @@
 # Historial
+## 0.11.3 beta
+- Recuperación de símbolos monetarios aislados en columnas de ruido OCR, sin aceptar importes ambiguos ni eliminar productos repetidos legítimos.
+- 65 comprobaciones de regresión en DOM simulado. Sin cambios en el cálculo ni recorte.
 ## 0.11.2 beta
 - Recuperación conservadora de importes con ruido OCR antes y después del precio; advertencias y texto original conservados.
 - Recorte rectangular opcional por foto, controles táctiles y cuatro bordes ajustables; volver al original sin modificar el archivo. Rotación conserva recorte. Procesamiento local en memoria.

@@ -49,6 +49,16 @@ function suite(a,check){
  check(lg.width===660&&lg.height===2200,'scale after crop');
  const cl=a.clampCrop({x:.99,y:-.1,w:2,h:.001});check(cl.x>=0&&cl.y>=0&&cl.w>=.05&&cl.h>=.05&&cl.x+cl.w<=1.00000001&&cl.y+cl.h<=1.00000001,'crop bounds');
 
+
+ const repeated=a.parseReceipt('1 Burger          $12.00          pe\nCombo fries+soda          $4.99          Eo\nZero\n1 Crispy chicken          $12.00          LN\nCombo fries+soda          $4.99         7         ¥\nZero\n2x Side          $2.00          x\nSubtotal          $35.98          ah\nDelivery Fee          $3.00          EA\nTax $1.80\nTip $2.00\nTotal          $42.78          É');
+ check(repeated.items.length===5,'repeated noisy product recovered');
+ check(repeated.items.filter(x=>x.name==='Combo fries+soda').length===2,'legitimate duplicates preserved');
+ check(repeated.items.reduce((v,x)=>v+x.qty,0)===6,'unit counts preserved');
+ check(repeated.items.reduce((v,x)=>v+x.price,0)===3598&&repeated.sub===3598,'subtotal matches');
+ check(repeated.total===4278&&repeated.tax===180&&repeated.tip===200&&repeated.fees[0].value===300,'charges preserved');
+ for(const g of ['¥','￥','€','£','¢'])check(a.recoverNoisyPrice('Combo $4.99         7         '+g)==='Combo $4.99','isolated glyph '+g);
+ for(const line of ['Pizza $10.00 7 ¥','Pizza $10.00    ¥7','Pizza $10.00    7¥','Pizza $10.00    ¥    €','Pizza $10.00 $12.00 xx','Tip $4.10 20%','Pizza $10.00 extra sauce','Card $12.00 ab','Total $10.00 12.50','$12.00 ab'])check(a.recoverNoisyPrice(line)===null,'ambiguous glyph rejected '+line);
+
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');
