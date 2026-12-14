@@ -1,4 +1,8 @@
 # Historial
+## 0.8.2 beta
+- Reordenación conservadora de capturas cuando una única foto contiene subtotal y total, sin productos, y las otras contienen productos sin resumen.
+- Aviso de orden corregido; casos ambiguos conservan el orden manual y requieren revisión.
+- 14 pruebas de lógica superadas; OCR real pendiente de validar.
 ## 0.8 beta
 - Rediseño premium responsive, navegación en cinco pasos, vista completa opcional y total visible en cabecera.
 - Texto para compartir con productos por persona, subtotal, propina, impuestos, recargos y total individual; verificación contra el cálculo existente.
