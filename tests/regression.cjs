@@ -8,6 +8,9 @@ const api=new Function("\nconst nodes=new Map(),listeners=new Map(),storage=new 
 function suite(a,check){
  const p=[{id:1,name:'Juan',autoName:0},{id:2,name:'Juan M',autoName:0}],it=[{id:10,name:'Item A',price:'10.00',qty:1,assigned:[1,2]},{id:11,name:'Item B',price:'5.01',qty:1,assigned:[2]},{id:12,name:'Item C',price:'3.00',qty:1,assigned:[]}];
  a.setup(p,it);let l=a.liveConsumption();check(l.values.join(',')==='500,1001'&&l.pending===300&&l.assigned===2,'live partial allocation');
+ check(a.$('unassignedRow').getAttribute('data-state')==='pending'&&a.$('unassignedAmount').textContent==='$3.00','pending visual state');
+ a.state.items[2].assigned=[1];a.render();check(a.$('unassignedRow').getAttribute('data-state')==='complete'&&a.$('unassignedAmount').textContent==='$0.00'&&a.$('assignmentCount').getAttribute('data-complete')==='true'&&a.$('assignmentProgress').style.width==='100%','complete visual state');
+ a.state.items[2].price='invalid';a.render();check(a.$('unassignedRow').getAttribute('data-state')==='unknown'&&a.$('assignmentCount').getAttribute('data-complete')==='false','invalid visual state');a.state.items[2].price='3.00';a.state.items[2].assigned=[];a.render();
  a.state.people[1].name=' JUAN ';a.render();check(!a.validNames()&&a.$('personName1').getAttribute('aria-invalid')==='true'&&a.$('personName2').getAttribute('aria-invalid')==='true'&&a.$('copy').disabled&&a.$('reviewed').disabled,'duplicate name blocked');
  a.state.people[1].name='Juan M';a.render();check(a.validNames()&&!a.$('reviewed').disabled,'unique names');
  a.state.people[1].name='   ';a.render();check(!a.validNames(),'empty name');a.state.people[1].name='Juan M';a.render();

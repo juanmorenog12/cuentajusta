@@ -1,4 +1,7 @@
 # Historial
+## 0.11.1 beta
+- Consumo pendiente en naranja con fondo sutil; al llegar a cero se muestra en verde con fondo de confirmación. Contador verde al completar todas las asignaciones. Colores adaptados a ambos temas.
+- 28 comprobaciones de regresión en DOM simulado; sin cambios en la aritmética.
 ## 0.11 beta (development)
 - Tema claro/oscuro y preferencia local, compartir desde teléfonos compatibles, consumo en vivo antes de cargos.
 - Nombres únicos (sin distinguir mayúsculas y espacios redundantes), aviso por participante y bloqueo de confirmación; nombres automáticos sin colisiones.
