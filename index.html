@@ -1,7 +1,7 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta justa · Smart Scan 0.4</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101820"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
-:root{color-scheme:dark;--bg:#101820;--panel:#1b2733;--line:#344655;--muted:#aebdca;--accent:#a6e5d6}*{box-sizing:border-box}body{font:16px system-ui;background:var(--bg);color:#eaf0f5;margin:0}main{max-width:760px;margin:auto;padding:24px 16px 50px}h1{font-size:34px;margin:4px 0}h2{font-size:20px;margin:0 0 12px}p,small{color:var(--muted);line-height:1.5}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}input,select,button,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #506477;background:#111c27;color:#eaf0f5;min-width:0}input,textarea,select{width:100%}button{cursor:pointer;background:#304d63;min-height:42px}button.primary{background:var(--accent);color:#102923;font-weight:700;border:0}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}label{display:block;color:var(--muted);font-size:14px;margin:8px 0}label input,label select{margin-top:4px;color:#eaf0f5}.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.item,.fee{border-top:1px solid var(--line);padding:12px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:38px;padding:7px 12px}.chips button[aria-pressed=true]{background:var(--accent);color:#102923;border-color:var(--accent)}.bad{color:#ffb0a6}.good{color:#a6e5d6}.warn{color:#f4d58a}.total{font-size:23px;font-weight:700}details{margin:12px 0}summary{cursor:pointer;color:var(--accent)}#preview{max-width:100%;max-height:260px;object-fit:contain;margin:10px 0;border-radius:8px}textarea{min-height:130px;resize:vertical}progress{width:100%}[hidden]{display:none!important}.tag{letter-spacing:.12em;font-size:11px;color:var(--accent)}.muted{color:var(--muted)}.item .row input:first-child{flex:2}.item .row input:nth-child(2){max-width:115px}.fee .row input:first-child{flex:2}.fee .row input:nth-child(3){max-width:100px}@media(max-width:480px){.fee .row>*{flex:1 1 42%}.fee .row input:nth-child(3){max-width:none}section{padding:14px}.item .row button{padding:8px}} </style></head><body><main>
-<div class="tag">GENESIS / GEN-001 · v0.4 BETA · PWA</div><h1>Cuenta justa</h1><p>Escanea, revisa y reparte. Sin cuenta ni servicios de pago.</p><p id="pwaStatus" role="status"><small>Preparando disponibilidad sin conexión…</small></p><details><summary>Instalar en iPhone</summary><p>Abre esta página en Safari, toca Compartir y elige Añadir a pantalla de inicio. Si aparece, activa Abrir como app web.</p></details>
-<section><h2>1 · Importar factura</h2><label>Foto de la factura<input id="photo" type="file" accept="image/*"></label><img id="preview" alt="Vista de la factura" hidden><div class="row"><button id="rotate" hidden>Girar 90°</button><button id="scan" class="primary" disabled>Escanear foto</button></div><p><small>OCR local en el navegador con Tesseract.js. El motor externo gratuito y sus idiomas pueden requerir internet y tu permiso. El diseño realiza el reconocimiento en el navegador y no incluye una subida de la foto. No se ha auditado el código de terceros ni validado el OCR completo. Sin internet puedes pegar texto de Live Text del iPhone o introducir datos manualmente.</small></p><progress id="progress" max="1" value="0" hidden></progress><p id="scanStatus" role="status"></p><details id="rawDetails"><summary>Ver / pegar texto de la factura</summary><textarea id="raw" placeholder="Ej. Arepa 18.00&#10;Subtotal 18.00&#10;Tax 1.26&#10;Total 19.26"></textarea><div class="row"><button id="parse" class="primary">Interpretar texto</button><button id="example">Cargar ejemplo</button></div></details><p id="parseStatus" role="status"></p></section>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta justa · Smart Scan 0.5</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#101820"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2733;--line:#344655;--muted:#aebdca;--accent:#a6e5d6}*{box-sizing:border-box}body{font:16px system-ui;background:var(--bg);color:#eaf0f5;margin:0}main{max-width:760px;margin:auto;padding:24px 16px 50px}h1{font-size:34px;margin:4px 0}h2{font-size:20px;margin:0 0 12px}p,small{color:var(--muted);line-height:1.5}section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}input,select,button,textarea{font:inherit;padding:10px;border-radius:8px;border:1px solid #506477;background:#111c27;color:#eaf0f5;min-width:0}input,textarea,select{width:100%}button{cursor:pointer;background:#304d63;min-height:42px}button.primary{background:var(--accent);color:#102923;font-weight:700;border:0}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent)}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row>button{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}label{display:block;color:var(--muted);font-size:14px;margin:8px 0}label input,label select{margin-top:4px;color:#eaf0f5}.line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.item,.fee{border-top:1px solid var(--line);padding:12px 0}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:38px;padding:7px 12px}.chips button[aria-pressed=true]{background:var(--accent);color:#102923;border-color:var(--accent)}.bad{color:#ffb0a6}.good{color:#a6e5d6}.warn{color:#f4d58a}.total{font-size:23px;font-weight:700}details{margin:12px 0}summary{cursor:pointer;color:var(--accent)}.photoCard{border-top:1px solid var(--line);padding:10px 0}.photoThumb{width:100%;height:150px;object-fit:contain;border-radius:8px;background:#111c27;display:block}.photoCard .row button{flex:1 1 auto}.photoCard small{overflow-wrap:anywhere}textarea{min-height:130px;resize:vertical}progress{width:100%}[hidden]{display:none!important}.tag{letter-spacing:.12em;font-size:11px;color:var(--accent)}.muted{color:var(--muted)}.item .row input:first-child{flex:2}.item .row input:nth-child(2){max-width:115px}.fee .row input:first-child{flex:2}.fee .row input:nth-child(3){max-width:100px}@media(max-width:480px){.fee .row>*{flex:1 1 42%}.fee .row input:nth-child(3){max-width:none}section{padding:14px}.item .row button{padding:8px}} </style></head><body><main>
+<div class="tag">GENESIS / GEN-001 · v0.5 BETA · PWA</div><h1>Cuenta justa</h1><p>Escanea, revisa y reparte. Sin cuenta ni servicios de pago.</p><p id="pwaStatus" role="status"><small>Preparando disponibilidad sin conexión…</small></p><details><summary>Instalar en iPhone</summary><p>Abre esta página en Safari, toca Compartir y elige Añadir a pantalla de inicio. Si aparece, activa Abrir como app web.</p></details>
+<section><h2>1 · Importar factura</h2><p>Para una factura larga, añade las fotos de arriba hacia abajo. Incluye 2–3 líneas de solapamiento entre fotos. Puedes ordenar las partes antes de escanear.</p><label>Añadir fotos desde galería<input id="photo" type="file" accept="image/*" multiple></label><label>Tomar otra foto<input id="camera" type="file" accept="image/*" capture="environment"></label><p id="photoCount" aria-live="polite">0 fotos</p><div id="photoList"></div><div class="row"><button id="clearPhotos" disabled>Quitar todas las fotos</button><button id="scan" class="primary" disabled>Escanear fotos</button></div><details id="mergeAudit" hidden><summary>Revisar unión de las fotos</summary><div id="mergeNotes"></div><button id="restoreRaw" type="button">Restaurar texto sin eliminar coincidencias</button><p><small>Después de restaurar o editar el texto, pulsa Interpretar texto.</small></p></details><p><small>OCR local en el navegador con Tesseract.js. El motor externo gratuito y sus idiomas pueden requerir internet y tu permiso. El diseño realiza el reconocimiento en el navegador y no incluye una subida de la foto. No se ha auditado el código de terceros ni validado el OCR completo. Sin internet puedes pegar texto de Live Text del iPhone o introducir datos manualmente.</small></p><progress id="progress" max="1" value="0" hidden></progress><p id="scanStatus" role="status"></p><details id="rawDetails"><summary>Ver / pegar texto de la factura</summary><textarea id="raw" placeholder="Ej. Arepa 18.00&#10;Subtotal 18.00&#10;Tax 1.26&#10;Total 19.26"></textarea><div class="row"><button id="parse" class="primary">Interpretar texto</button><button id="example">Cargar ejemplo</button></div></details><p id="parseStatus" role="status"></p></section>
 <section><h2>2 · Personas</h2><div id="people"></div><button id="addPerson">+ Añadir persona</button><p><small>Si un plato fue compartido, selecciona a todas las personas que lo consumieron.</small></p></section>
 <section><h2>3 · Productos y asignación</h2><div id="items"></div><button id="addItem">+ Añadir producto</button><p><small>Introduce el importe total de cada línea. Si una línea contiene varias unidades, usa «Dividir unidades» para asignarlas por separado. Los importes pueden editarse.</small></p></section>
 <section><h2>4 · Impuestos, propina y recargos</h2><div class="grid"><label>Impuestos ($)<input id="tax" inputmode="decimal" value="0.00"></label><label>Propina cobrada ($)<input id="tip" inputmode="decimal" value="0.00"></label><label>Repartir propina<select id="tipMode"><option value="equal">Por igual</option><option value="proportional">Según consumo</option></select></label></div><label>¿Hay otros cargos o descuentos?<select id="hasFees"><option value="no">No</option><option value="yes">Sí</option></select></label><div id="feeArea" hidden><div id="fees"></div><button id="addFee">+ Añadir cargo / descuento</button><p><small>Porcentajes sobre el subtotal de productos. Un descuento se introduce con signo negativo.</small></p></div></section>
@@ -16,7 +16,7 @@ function percent(s,r){return Math.sign(r)*Number((BigInt(s)*BigInt(Math.abs(r))+
 function normalize(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 function extractAmount(s){let m=s.match(/(?:\(?-?\s*\$?\s*-?\s*(?:\d{1,3}(?:,\d{3})+|\d+)[.,]\d{2}\)?-?)\s*$/);if(!m)return null;let raw=m[0].trim(), neg=raw.includes('-')||raw.includes('(');let v=raw.replace(/[^\d.,]/g,'');if(v.includes('.')&&v.includes(','))v=v.lastIndexOf('.')>v.lastIndexOf(',')?v.replace(/,/g,''):v.replace(/\./g,'').replace(',','.');return {value:cents((neg?'-':'')+v,true),name:s.slice(0,m.index).trim().replace(/[\s.:]+$/,'')};}
 function parseReceipt(text){let out={items:[],fees:[],tax:0,tip:0,sub:null,total:null,notes:[],ignored:[]},suggestions=false,seenTotal=false,seenSub=false, taxSeen=false,tipSeen=false;for(let line of text.split(/\r?\n/)){line=line.trim();if(!line)continue;let n=normalize(line);if(/suggested|suggestion|sugerid|tip guide|tip options|gratuit(y|ies) options|recommended|recommendation/.test(n)){suggestions=true;out.ignored.push(line);continue;}if(/^(?:\d+(?:[.,]\d+)?\s*%)/.test(n)){out.ignored.push(line);continue;}let a;try{a=extractAmount(line)}catch{out.notes.push('Importe no reconocido: '+line);continue;}if(!a){out.ignored.push(line);continue;}let k=normalize(a.name);if(!k||/^(?:visa|mastercard|amex|cash|change|credit card|debit|payment|paid|efectivo|cambio|pago|tarjeta|balance|amount paid|tender|auth|card ending|check\s*#)/.test(k)){out.ignored.push(line);continue;}if(suggestions){out.ignored.push(line);continue;}if(/^(?:sub\s*total|net subtotal|food subtotal|consumo)\b/.test(k)){if(out.sub!==null)out.notes.push('Más de un subtotal; revisar.');out.sub=a.value;seenSub=true;continue;}if(/^(?:grand total|total(?:\s*(?:due|amount|a pagar|general|with tip|incl\.? tip))?|amount due|importe total|saldo a pagar)\s*[:.]?$/.test(k)){if(out.total!==null)out.notes.push('Más de un total; se usó el último.');out.total=a.value;seenTotal=true;continue;}if(/\b(?:sales tax|tax(?:es)?|iva|impuesto[s]?|itbis|vat)\b/.test(k)&&/^(?:sales |state |local |city |county |food |beverage )?(?:tax|iva|impuesto|itbis|vat)/.test(k)){if(a.value<0){out.notes.push('Impuesto negativo: revisar.');continue;}if(taxSeen)out.notes.push('Varios impuestos sumados; comprueba que no se repitan.');out.tax+=a.value;taxSeen=true;continue;}if(/^(?:tip|propina|gratuity)\b/.test(k)&&!/automatic|auto\b|mandatory|obligator/.test(k)){if(seenTotal||tipSeen)out.notes.push('Propina después del total o repetida: confirma que sea real y ajusta el total.');if(a.value>=0)out.tip+=a.value;else out.notes.push('Propina negativa: revisar.');tipSeen=true;continue;}if(/\b(?:service|servicio|surcharge|fee|recargo|cargo|tarifa|discount|descuento|coupon|cupon|promo|gratuity|autograt|rounding|redondeo)\b/.test(k)){let discount=/discount|descuento|coupon|cupon|promo/.test(k);out.fees.push({name:a.name,value:discount?-Math.abs(a.value):a.value,type:'fixed',mode:'proportional'});continue;}if(seenSub||seenTotal||a.value<0||/\b(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)\b/.test(k)){out.notes.push('Línea sin clasificar: '+line);continue;}let qty=1,m=a.name.match(/^(\d{1,2})\s*(?:x\s+|\s+)(.+)$/i);let name=a.name;if(m&&+m[1]>0&&+m[1]<=30){qty=+m[1];name=m[2];}out.items.push({name,price:a.value,qty});}if(out.sub===null)out.notes.push('No se detectó subtotal impreso.');if(out.total===null)out.notes.push('No se detectó total impreso.');if(!out.items.length)out.notes.push('No se detectaron productos.');return out;}
-let nextId=1,people=[],items=[],fees=[],busy=false,rotation=0,photo=null,last='';
+let nextId=1,people=[],items=[],fees=[],busy=false,photos=[],mergeOriginal='',last='';
 function el(tag,attrs={},text=''){let e=document.createElement(tag);for(let [k,v] of Object.entries(attrs)){if(k==='class')e.className=v;else if(k==='value')e.value=v;else e.setAttribute(k,v)}if(text)e.textContent=text;return e;}
 function input(value,label,mode){let e=el('input',{value,'aria-label':label,placeholder:label});if(mode)e.inputMode=mode;return e;}function btn(t,fn){let b=el('button',{type:'button'},t);b.onclick=fn;return b;}function select(values,value){let s=el('select');for(let [v,t] of values)s.append(el('option',{value:v},t));s.value=value;return s;}function invalidate(){ $('reviewed').checked=false;render(); }
 function addPerson(name){people.push({id:nextId++,name:name||'Persona '+(people.length+1)});drawPeople();drawItems();invalidate();}
@@ -31,10 +31,118 @@ function render(){ $('checks').replaceChildren();$('results').replaceChildren();
 function importText(){if(!$('raw').value.trim())return;let p=parseReceipt($('raw').value);if(!p.items.length){$('parseStatus').textContent='No se encontraron productos. Revisa el texto o introduce los datos manualmente.';return;}if(items.some(x=>x.name||x.price!=='0.00')&&!confirm('¿Reemplazar productos y cargos actuales por los extraídos?'))return;items=p.items.map(x=>({...x,id:nextId++,price:dec(x.price),assigned:[]}));fees=p.fees.map(f=>({...f,value:dec(f.value)}));$('hasFees').value=fees.length?'yes':'no';$('tax').value=dec(p.tax);$('tip').value=dec(p.tip);$('printedSub').value=p.sub===null?'':dec(p.sub);$('printedTotal').value=p.total===null?'':dec(p.total);drawItems();drawFees();invalidate();$('parseStatus').replaceChildren(el('p',{class:'warn'},p.items.length+' líneas importadas. Revisa los datos antes de confirmar.'));if(p.notes.length||p.ignored.length){let d=el('details');d.append(el('summary',{},'Revisar avisos y líneas omitidas ('+(p.notes.length+p.ignored.length)+')'));for(let n of [...p.notes,...p.ignored])d.append(el('div',{},n));$('parseStatus').append(d)}}
 const example=`RESTAURANTE EJEMPLO\n1 Arepa cabimera 18.00\n1 Frescolita 4.00\n2 Tacos 16.00\nPapas fritas 9.00\nSubtotal 47.00\nSales Tax 3.29\nService charge 1.75% 0.82\nTip 7.05\nTotal 58.16\nSuggested tip\n18% 8.46`;
 $('example').onclick=()=>{$('raw').value=example;importText()};$('parse').onclick=importText;$('addPerson').onclick=()=>addPerson();$('addItem').onclick=()=>addItem();$('addFee').onclick=()=>addFee();$('hasFees').onchange=()=>{if($('hasFees').value==='yes'&&!fees.length)addFee();drawFees();invalidate()};for(let id of ['tax','tip','printedSub','printedTotal'])$(id).oninput=invalidate;$('tipMode').onchange=render;$('reviewed').onchange=render;$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(last);$('copyStatus').textContent='Copiado.'}catch{$('copyText').parentElement.open=true;$('copyText').select();$('copyStatus').textContent='Selecciona y copia el texto.'}};
-let url=null; $('photo').onchange=()=>{if(url)URL.revokeObjectURL(url);photo=$('photo').files[0]||null;rotation=0;$('preview').hidden=!photo;$('rotate').hidden=!photo;$('scan').disabled=!photo||busy;if(photo){url=URL.createObjectURL(photo);$('preview').src=url;$('preview').style.transform='';}else $('preview').removeAttribute('src');$('scanStatus').textContent='';};$('rotate').onclick=()=>{rotation=(rotation+90)%360;$('preview').style.transform='rotate('+rotation+'deg)';};
+
+function mergeReceiptPages(pages){
+ const lines=s=>String(s).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const key=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ let merged=[],warnings=[],removed=[];
+ for(let i=0;i<pages.length;i++){
+  const next=lines(pages[i]);
+  if(!next.length){warnings.push('Foto '+(i+1)+': no se reconoció texto.');continue;}
+  if(!merged.length){merged=next.slice();continue;}
+  const max=Math.min(merged.length,next.length,40);
+  let k=0;
+  for(let n=max;n>0;n--){
+   if(merged.slice(-n).every((x,j)=>key(x)===key(next[j]))){k=n;break;}
+  }
+  if(k>=2&&new Set(next.slice(0,k).map(key)).size>=2){
+   removed.push({page:i+1,lines:next.slice(0,k)});
+   merged.push(...next.slice(k));
+  }else{
+   warnings.push('Foto '+(i+1)+': '+(k?'coincidencia breve; se conservó para no borrar un consumo legítimo.':'sin solapamiento exacto; revisa posibles repeticiones o líneas faltantes.'));
+   merged.push(...next);
+  }
+ }
+ return {text:merged.join('\n'),warnings,removed,original:pages.map(p=>lines(p).join('\n')).join('\n')};
+}
+function setPhotoInputs(){
+ $('photo').disabled=busy;$('camera').disabled=busy;
+ $('scan').disabled=busy||!photos.length;
+ $('clearPhotos').disabled=busy||!photos.length;
+ $('photoCount').textContent=photos.length+' foto(s) de la misma factura';
+ $('scan').textContent=photos.length===1?'Escanear foto':'Escanear '+photos.length+' fotos';
+}
+function drawPhotos(){
+ $('photoList').replaceChildren();
+ photos.forEach((p,i)=>{
+  const card=el('div',{class:'photoCard'});
+  const img=el('img',{class:'photoThumb',src:p.url,alt:'Parte '+(i+1)+' de la factura'});
+  img.style.transform='rotate('+p.rotation+'deg)';
+  const controls=el('div',{class:'row'});
+  const move=delta=>{if(busy)return;const j=i+delta;if(j<0||j>=photos.length)return;[photos[i],photos[j]]=[photos[j],photos[i]];drawPhotos()};
+  const up=btn('↑',()=>move(-1)),down=btn('↓',()=>move(1)),rotate=btn('Girar 90°',()=>{if(busy)return;p.rotation=(p.rotation+90)%360;drawPhotos()}),remove=btn('Quitar',()=>{if(busy)return;URL.revokeObjectURL(p.url);photos.splice(i,1);drawPhotos()});
+  up.setAttribute('aria-label','Subir foto '+(i+1));down.setAttribute('aria-label','Bajar foto '+(i+1));
+  up.disabled=busy||i===0;down.disabled=busy||i===photos.length-1;rotate.disabled=remove.disabled=busy;
+  controls.append(up,down,rotate,remove);
+  card.append(el('small',{},'Parte '+(i+1)+' · '+p.file.name),img,controls);$('photoList').append(card);
+ });
+ setPhotoInputs();
+}
+function appendPhotos(e){
+ if(busy)return;
+ const input=e.target,selected=Array.from(input.files||[]);let rejected=0;
+ for(const file of selected){
+  if(photos.length>=12||file.size>35*1024*1024){rejected++;continue;}
+  photos.push({file,rotation:0,url:URL.createObjectURL(file)});
+ }
+ input.value='';drawPhotos();
+ $('scanStatus').textContent=rejected?'Algunas fotos no se añadieron: máximo 12 por factura y 35 MB por foto.':'';
+}
+$('photo').onchange=appendPhotos;$('camera').onchange=appendPhotos;
+$('clearPhotos').onclick=()=>{if(busy)return;photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];drawPhotos();$('scanStatus').textContent='Fotos quitadas. Los datos de la cuenta no se han borrado.'};
+$('restoreRaw').onclick=()=>{if(!mergeOriginal)return;$('raw').value=mergeOriginal;$('rawDetails').open=true;$('scanStatus').textContent='Texto original restaurado. Revisa las coincidencias y pulsa Interpretar texto.';};
+drawPhotos();
 function loadOCR(){if(window.Tesseract)return Promise.resolve();return new Promise((resolve,reject)=>{let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';s.crossOrigin='anonymous';let timer=setTimeout(()=>{s.remove();reject(Error('No se pudo descargar el motor OCR.'));},20000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);s.remove();reject(Error('No se pudo descargar el motor OCR.'))};document.head.append(s)})}
-async function prepare(file){let im=new Image(),u=URL.createObjectURL(file);try{im.src=u;await im.decode();let scale=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale)),c=document.createElement('canvas'),swap=rotation%180!==0;c.width=swap?h:w;c.height=swap?w:h;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.translate(c.width/2,c.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(im,-w/2,-h/2,w,h);let data=ctx.getImageData(0,0,c.width,c.height),d=data.data;for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];y=Math.max(0,Math.min(255,(y-128)*1.18+128));d[i]=d[i+1]=d[i+2]=y;}ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(data,0,0);return c;}finally{URL.revokeObjectURL(u)}}
-$('scan').onclick=async()=>{if(!photo||busy)return;if(!window.Tesseract&&!confirm('¿Permites descargar el motor OCR gratuito y sus idiomas desde internet? El reconocimiento se ejecuta en tu navegador. La aplicación no incluye una subida de la foto.'))return;busy=true;$('scan').disabled=true;$('photo').disabled=true;$('rotate').disabled=true;$('progress').hidden=false;$('progress').value=0;$('scanStatus').textContent='Preparando OCR…';let worker;try{await loadOCR();let canvas=await prepare(photo);worker=await Tesseract.createWorker(['eng','spa'],1,{logger:m=>{if(typeof m.progress==='number')$('progress').value=m.progress;$('scanStatus').textContent='OCR: '+(m.status==='recognizing text'?'reconociendo texto':m.status||'preparando')+'…'},errorHandler:()=>{}});await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});let result=await worker.recognize(canvas);$('raw').value=result.data.text;$('rawDetails').open=true;$('scanStatus').textContent='Texto extraído. Confianza media OCR: '+Math.round(result.data.confidence)+'%. Revisa la interpretación.';importText();}catch(e){$('scanStatus').textContent='No se pudo escanear: '+(e.message||String(e))+'. Puedes usar Live Text y pegar el texto.';$('rawDetails').open=true;}finally{if(worker)try{await worker.terminate()}catch{}busy=false;$('scan').disabled=!photo;$('photo').disabled=false;$('rotate').disabled=false;$('progress').hidden=true;}};
+async function prepare(file,rotation=0){let im=new Image(),u=URL.createObjectURL(file);try{im.src=u;await im.decode();let scale=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*scale)),h=Math.max(1,Math.round(im.naturalHeight*scale)),c=document.createElement('canvas'),swap=rotation%180!==0;c.width=swap?h:w;c.height=swap?w:h;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.translate(c.width/2,c.height/2);ctx.rotate(rotation*Math.PI/180);ctx.drawImage(im,-w/2,-h/2,w,h);let data=ctx.getImageData(0,0,c.width,c.height),d=data.data;for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];y=Math.max(0,Math.min(255,(y-128)*1.18+128));d[i]=d[i+1]=d[i+2]=y;}ctx.setTransform(1,0,0,1,0,0);ctx.putImageData(data,0,0);return c;}finally{URL.revokeObjectURL(u)}}
+
+$('scan').onclick=async()=>{
+ if(!photos.length||busy)return;
+ if(!window.Tesseract&&!confirm('¿Permites descargar el motor OCR gratuito y sus idiomas desde internet? El reconocimiento se ejecuta en tu navegador. La aplicación no incluye una subida de las fotos.'))return;
+ busy=true;drawPhotos();$('progress').hidden=false;$('progress').value=0;$('mergeAudit').hidden=true;
+ $('scanStatus').textContent='Preparando OCR…';
+ let worker,completed=[],confidence=[],current=0;
+ const batch=photos.slice();
+ try{
+  await loadOCR();
+  worker=await Tesseract.createWorker(['eng','spa'],1,{logger:m=>{
+   if(m.status==='recognizing text'&&typeof m.progress==='number')$('progress').value=(current+m.progress)/batch.length;
+   $('scanStatus').textContent='Foto '+(current+1)+' de '+batch.length+' · '+(m.status==='recognizing text'?'reconociendo texto':'preparando OCR')+'…';
+  },errorHandler:()=>{}});
+  await worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
+  for(current=0;current<batch.length;current++){
+   $('scanStatus').textContent='Procesando foto '+(current+1)+' de '+batch.length+'…';
+   let canvas=await prepare(batch[current].file,batch[current].rotation);
+   try{
+    const result=await worker.recognize(canvas);
+    completed.push(result.data.text||'');confidence.push(Number(result.data.confidence)||0);
+    $('progress').value=(current+1)/batch.length;
+   }finally{canvas.width=canvas.height=1;}
+  }
+  const joined=mergeReceiptPages(completed);
+  mergeOriginal=joined.original;
+  $('raw').value=joined.text;$('rawDetails').open=true;
+  $('mergeNotes').replaceChildren();
+  if(batch.length>1){
+   $('mergeAudit').hidden=false;$('mergeAudit').open=!!(joined.warnings.length||joined.removed.length);
+   $('mergeNotes').append(el('p',{},'Revisa que las partes estén en orden y no falten ni se repitan productos. Las coincidencias exactas de 2 o más líneas distintas en los bordes se unen provisionalmente.'));
+   joined.warnings.forEach(w=>$('mergeNotes').append(el('p',{class:'warn'},w)));
+   joined.removed.forEach(r=>{const d=el('details');d.append(el('summary',{},'Foto '+r.page+': '+r.lines.length+' línea(s) coincidentes omitidas'));r.lines.forEach(l=>d.append(el('div',{},l)));$('mergeNotes').append(d);});
+  }
+  $('scanStatus').textContent=batch.length+' foto(s) procesadas. Confianza media OCR: '+Math.round(confidence.reduce((a,b)=>a+b,0)/confidence.length)+'%. Revisa los datos.';
+  if(completed.some(t=>!t.trim())){
+   $('scanStatus').textContent+=' Al menos una foto no produjo texto. Repite el escaneo o corrige el texto antes de importar.';
+  }else{importText();}
+ }catch(e){
+  $('scanStatus').textContent='No se completó el escaneo de las '+batch.length+' fotos: '+(e.message||String(e))+'. No se importó una cuenta incompleta. Reintenta o usa Live Text.';
+  if(completed.length){
+   $('raw').value=mergeReceiptPages(completed).text;$('rawDetails').open=true;
+   $('scanStatus').textContent+=' Se conserva el texto parcial para revisión.';
+  }
+ }finally{
+  if(worker)try{await worker.terminate()}catch{}
+  busy=false;drawPhotos();$('progress').hidden=true;
+ }
+};
 addPerson();addPerson();addItem();
 </script><script>
 (function(){

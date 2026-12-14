@@ -1,4 +1,4 @@
-# Cuenta justa v0.4 beta — GEN-001
+# Cuenta justa v0.5 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -7,6 +7,9 @@ PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, c
 2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
 3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
 4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
+
+## Facturas largas
+Añade hasta 12 fotos de una sola factura, ordenadas de arriba hacia abajo. Repite 2–3 líneas entre fotos. Revisa las coincidencias y el total antes de confirmar; si hay un error, restaura el texto sin unir o edítalo. Las imágenes se procesan una a una en memoria.
 
 ## Alcance y privacidad
 La aplicación básica se almacena localmente al cargarla mediante HTTPS. No conserva los datos introducidos si se cierra o recarga. El OCR usa Tesseract.js 6.0.1 (Apache-2.0) desde jsDelivr tras confirmación; pueden descargarse también archivos de motor e idiomas de terceros. El código de la app no envía fotografías a servidores; el OCR externo no fue auditado ni se pudo probar integralmente en el entorno de desarrollo. No se garantiza OCR sin conexión. Usa entrada manual o Live Text si falla. No subas fotos de facturas, claves o información personal al repositorio.
