@@ -1,4 +1,8 @@
 # Historial
+## 0.13 beta
+- Limpieza conservadora de columnas de ruido en nombres; cantidades conservadas, reconocimiento de cargos de grupos y variantes OCR de Total.
+- Sugerencia explícita de corrección de un importe anómalo si una sustitución plausible de símbolo monetario reconcilia el subtotal. Nunca modifica importes automáticamente. Diferencias restantes requieren revisión de impuestos, propina y cargos.
+- 940 regression checks passed (mock DOM).. Validación en navegador real pendiente.
 ## 0.12 beta
 - Favorece totales iguales para consumos iguales mediante redistribución de centavos entre cargos, preservando importes y cuotas individuales de redondeo. No garantiza igualdad cuando no se puede alcanzar con ajustes locales. Desglose compartido usa las mismas asignaciones.
 - 921 regression checks passed (mock DOM)..
