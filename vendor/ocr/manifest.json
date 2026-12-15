@@ -1,0 +1,23 @@
+{
+  "version": "6.0.1-core6.0.0-lang1.0.0",
+  "files": {
+    "tesseract.min.js": {
+      "bytes": 62961,
+      "integrity": "sha256-EP/3hIQGd1nEMCigKnLXbQuQ6xcwK7I7WKnsVBC8kos=",
+      "parts": [
+        "tesseract.min.js"
+      ],
+      "gitBlob": "63f0bd4369eb2a4fea0cb697ebeca5a4f0433ba6",
+      "source": "cdnjs/cdnjs/ajax/libs/tesseract.js/6.0.1/tesseract.min.js"
+    },
+    "worker.min.js": {
+      "bytes": 111162,
+      "integrity": "sha256-OGRVmQQyOcDrbbCKZQSpLc3CkiAFNfPpM5zXfERDuEI=",
+      "parts": [
+        "worker.min.js"
+      ],
+      "gitBlob": "feb48279e8cc12e00a35e350235a5127819b3512",
+      "source": "cdnjs/cdnjs/ajax/libs/tesseract.js/6.0.1/worker.min.js"
+    }
+  }
+}
