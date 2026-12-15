@@ -162,7 +162,7 @@ function extractAmount(s){
  if(!m)return null;
  let i=offset+m.index,prior=line.slice(0,i);
  if(i>0&&/[\d,']/u.test(line[i-1]))return null;
- if(i>0&&line[i-1]==='.'&&/\d$/.test(prior.replace(/\.+$/,'')))return null;
+ if(i>0&&line[i-1]==='.'&&/\d$/.test(prior.replace(/\.+$/,''))&&!/\.{2,}$/.test(prior))return null;
  if(offset&&i===offset)return null;
  let prefix=prior.trimEnd(),spacedDash=false;
  if(prefix.endsWith('-')){spacedDash=/\s$/.test(prior);negative=true;prefix=prefix.slice(0,-1).trimEnd();}
@@ -174,7 +174,10 @@ function extractAmount(s){
  if(spacedDash&&name&&!/^(?:void|comp|discount|descuento|coupon|cupon|happy hour|promo|no|sin|remove|menos)\b/i.test(name)&&!/\b(?:discount|descuento)\b/i.test(name))negative=false;
  let v=m[0].replace(/[ \u00a0\u202f]/g,'');
  if(v.includes('.')&&v.includes(','))v=v.lastIndexOf('.')>v.lastIndexOf(',')?v.replace(/,/g,''):v.replace(/\./g,'').replace(',','.');
- return {value:cents((negative?'-':'')+v,true),name};
+ const spaceGroup=m[0].match(/^(\d{1,3}) (\d{3}[.,]\d{2})$/);
+ const alternative=spaceGroup&&name&&/\S $/.test(prior)&&!/\$\s*$/.test(prior)?{name:name+' '+spaceGroup[1],value:cents((negative?'-':'')+spaceGroup[2],true)}:null;
+ let value;try{value=cents((negative?'-':'')+v,true);}catch(e){if(!alternative)throw e;return {...alternative,uncertain:true};}
+ return {value,name,...(alternative?{alternative}:{})};
 }
 function isTipGuide(s){
  const k=normalize(s).trim().replace(/^[\p{P}\p{S}\s]+/u,'');
@@ -203,7 +206,40 @@ function paymentLabel(k){
  return /^(?:visa|mastercard|amex|cash(?: tendered)?|change(?: due)?|credit card|debit|us debit|payment|paid|efectivo|cambio|pago|tarjeta|balance|amount paid|tender|auth|card ending|check\s*#)(?:\s*[:#-]?\s*(?:[x*]+\d{2,4}|\d{2,4}|ending\s+(?:in\s+)?\d{2,4}))?$/.test(k)
  ||/^(?:approval code|authorization|transaction type|input type|payment id|application id|application label|terminal id|device id|card reader)(?:\s*[:#].*)?$/.test(k);
 }
-function requiresDiscountDecision(name){return /^(?:void|comp|happy hour|no|sin|remove|menos)\b/i.test(normalize(name));}
+function requiresDiscountDecision(name){
+ const k=normalize(name).trim();
+ return /^(?:void|comp|happy hour|no|sin|remove|menos|coupon|cupon)\b/.test(k)||/\b(?:senior|employee|military|student|birthday|staff|empleado|jubilado|estudiante|cumpleanos|militar|personal)\b.*\b(?:discount|descuento|rebaja)\b/.test(k)||/^\d+(?:[.,]\d+)?\s*%\s+off$/.test(k);
+}
+function normalizeFeeDecision(f){
+ if(Number(String(f.value).replace(',','.'))<0&&requiresDiscountDecision(f.name)&&!f.individual){f.individual=true;f.mode='pending';f.personId=null;f.personIds=[];}
+ return f;
+}
+function resolveReceiptAmounts(out,candidates,included){
+ const original=out.items.reduce((a,x)=>a+x.price,0);
+ const delta=candidates.reduce((a,x)=>a+x.item.price-x.alternative.value,0);
+ const discount=out.fees.filter(f=>f.value<0).reduce((a,f)=>a+f.value,0);
+ const references=out.sub===null?[]:[out.sub,out.sub-discount];
+ const grouped=references.includes(original)&&!references.includes(original-delta);
+ const split=references.includes(original-delta)&&!references.includes(original);
+ for(const c of candidates){
+  if(!grouped){c.item.name=c.alternative.name;c.item.price=c.alternative.value;}
+  out.notes.push('Importe ambiguo OCR: '+c.line+' → '+(c.item.price/100).toFixed(2)+' / '+((grouped?c.alternative.value:c.groupedPrice)/100).toFixed(2));
+  out.reviewRequired=true;
+ }
+ if(candidates.length&&!grouped&&!split)out.notes.push('No se pudo resolver el formato con el subtotal. Verifica cada importe ambiguo.');
+ const sub=out.items.reduce((a,x)=>a+x.price,0),sum=included.reduce((a,x)=>a+x.value,0);
+ const baseline=sub+out.tax+out.tip+out.fees.reduce((a,x)=>a+x.value,0);
+ if(included.length&&sum>0&&included.every(x=>x.value>0)&&out.sub!==null&&out.total!==null&&(out.sub===sub||out.sub===sub+discount)&&out.total!==baseline&&out.total===baseline+sum){
+  for(const x of included){
+   if(x.kind==='includedTax')out.tax+=x.value;
+   else if(/^(?:tip|propina|gratuity|included tip|included gratuity)\b/i.test(normalize(x.name)))out.tip+=x.value;
+   else out.fees.push({name:x.name,value:x.value,type:'fixed',mode:'proportional'});
+   out.notes.push('Cargo incluido reconciliado provisionalmente: '+x.line);
+  }
+  out.reviewRequired=true;
+ }
+}
+
 function quantityInfo(name,rawLabel,notes,line){
  let qty=1;
  const protectedName=/^(?:7\s*up\b|3\s+leches\b|(?:4|cuatro)\s+quesos\b|(?:2|two)\s+good\b|5\s+hour\b|4\s+seasons\b|5\s+guys\b|100\s*%\s+)/i;
@@ -310,7 +346,7 @@ function suggestSubtotalCorrection(lines,printed){
 }
 function parseReceipt(text){
  const joinedInput=joinReceiptPriceLines(text),receiptLines=joinedInput.text.split(/\r?\n/);
- const out={items:[],fees:[],tax:0,tip:0,sub:null,total:null,notes:[],ignored:[]};
+ const out={items:[],fees:[],tax:0,tip:0,sub:null,total:null,notes:[],ignored:[],reviewRequired:false},candidates=[],included=[];
  let suggestions=false,seenTotal=false,seenSub=false,taxSeen=false,tipSeen=false;
  for(let i=0;i<receiptLines.length;i++){
   const line=receiptLines[i].trim();if(!line)continue;
@@ -327,6 +363,10 @@ function parseReceipt(text){
    if(/\d[.,]\d{2}(?:\D|$)/.test(line))out.notes.push('Línea con importe sin clasificar: '+line);else out.ignored.push(line);
    continue;
   }
+  if(a.alternative&&(/^(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)$/i.test(normalize(a.name))||financialKind(financialOCRLabel(a.name))==='tax')){
+   out.notes.push('Importe ambiguo OCR: '+line);out.reviewRequired=true;a={...a.alternative};
+  }
+  if(a.uncertain){out.notes.push('Importe ambiguo OCR: '+line);out.reviewRequired=true;}
   const originalLabel=a.name,cleaned=cleanReceiptLabel(a.name);
   if(/^\d{1,2}\s{4,}[|!)]\s+\p{L}/u.test(originalLabel)&&cleaned!==originalLabel)out.notes.push('Cantidad dudosa OCR: '+originalLabel);
   if(cleaned!==a.name){out.notes.push('Nombre OCR ajustado: '+a.name+' → '+cleaned);a.name=cleaned;}
@@ -335,11 +375,11 @@ function parseReceipt(text){
   if(kind)suggestions=false;
   if(kind==='subtotal'){if(out.sub!==null)out.notes.push('Más de un subtotal; revisar.');out.sub=a.value;seenSub=true;continue;}
   if(kind==='total'){if(out.total!==null)out.notes.push('Más de un total; se usó el último.');out.total=a.value;seenTotal=true;if(/\b(?:eur|cop|mxn|cad|gbp)$/.test(k))out.notes.push('Moneda distinta de USD: '+line);continue;}
-  if(kind==='includedTax'){out.notes.push('Impuesto incluido, no sumado: '+line);continue;}if(kind==='includedCharge'){out.notes.push('Cargo incluido, no sumado: '+line);continue;}
+  if(kind==='includedTax'||kind==='includedCharge'){out.notes.push((kind==='includedTax'?'Impuesto incluido, no sumado: ':'Cargo incluido, no sumado: ')+line);included.push({kind,name:a.name,value:a.value,line});continue;}
   if(kind==='tax'){if(a.value<0){out.notes.push('Impuesto negativo: revisar.');continue;}if(taxSeen)out.notes.push('Varios impuestos sumados; comprueba que no se repitan.');out.tax+=a.value;taxSeen=true;continue;}
   if(kind==='tip'){if(seenTotal||tipSeen)out.notes.push('Propina después del total o repetida: confirma que sea real y ajusta el total.');if(a.value>=0)out.tip+=a.value;else out.notes.push('Propina negativa: revisar.');tipSeen=true;continue;}
   const explicitDiscount=a.value<0&&/^(?:void|comp|discount|descuento|coupon|cupon|happy hour|promo|no|sin|remove|menos)\b/.test(k);
-  if(kind==='individualDiscount'||(a.value<0&&requiresDiscountDecision(k))){out.fees.push({name:a.name,value:-Math.abs(a.value),type:'fixed',mode:'pending',individual:true});out.notes.push('Descuento individual pendiente: '+line);continue;}
+  if((a.value<0&&requiresDiscountDecision(k))||(a.value!==0&&/^(?:void|comp|happy hour)$/.test(k))||(kind==='discount'&&a.value!==0&&requiresDiscountDecision(k))){out.fees.push({name:a.name,value:-Math.abs(a.value),type:'fixed',mode:'pending',individual:true});out.notes.push('Descuento individual pendiente: '+line);continue;}if(kind==='individualDiscount'&&a.value>=0){out.notes.push('Nombre de producto con posible descuento: '+line);}
   if(kind==='fee'||kind==='discount'||explicitDiscount){out.fees.push({name:a.name,value:kind==='discount'||explicitDiscount?-Math.abs(a.value):a.value,type:'fixed',mode:'proportional'});continue;}
   if(paymentLabel(k)){out.notes.push('Línea de pago con importe ignorada: '+line);continue;}
   if(seenSub||seenTotal||a.value<0||/^(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)\s*(?:[:#]\s*|\s+)\d/i.test(k)){out.notes.push('Línea sin clasificar: '+line);continue;}
@@ -356,8 +396,9 @@ function parseReceipt(text){
     else{out.notes.push('Precio unitario dudoso: '+line);}
    }
   }
-  out.items.push({name:q.name,price:a.value,qty:q.qty});
+  const item={name:q.name,price:a.value,qty:q.qty};out.items.push(item);if(a.alternative)candidates.push({item,alternative:a.alternative,groupedPrice:a.value,line});
  }
+ resolveReceiptAmounts(out,candidates,included);
  if(joinedInput.joined)out.notes.push('Se unieron nombres y precios de líneas consecutivas. Revisa la interpretación.');
  if(out.sub===null)out.notes.push('No se detectó subtotal impreso.');
  if(out.total===null)out.notes.push('No se detectó total impreso.');
