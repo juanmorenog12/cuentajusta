@@ -1,3 +1,9 @@
+# v0.20 alpha 7 — audit candidate
+
+- Extend review regression checks for tax, fee, disabled charges and stale controls.
+- Bump shell/cache readiness identifier after the Smart Review hardening changes.
+- Keep final publication gated on independent browser, mobile, model provenance and accuracy validation.
+
 # v0.20 alpha 6 — Smart Review controls
 
 - Add field-level confirmation/correction and original photo excerpts for uncertain OCR readings.

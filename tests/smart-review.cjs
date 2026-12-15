@@ -56,4 +56,20 @@ a.evidence.save({text:raw,map,photos:[]});importScan(a,raw);
 assert.equal(field(a,'g1-price').attrs['data-state'],'pending');assert.equal(field(a,'g2-price').attrs['data-state'],'clear');assert.ok(button(field(a,'g1-price'),'Ver fragmento de la factura'));
 a.evidence.clear();assert.equal(field(a,'g2-price').attrs['data-state'],'pending');assert.equal(button(field(a,'g1-price'),'Ver fragmento de la factura'),null);
 a=build();importScan(a,'Soda 3.49\nSubtotal 3.49');assert.equal(button(field(a,'printedTotal'),'Correcto').disabled,true);correct(a,'printedTotal','3.49');verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
+
+// Signed charges and explicit changes to a printed reference must remain independent.
+a=build();importScan(a,'Meal 20.00\nSubtotal 20.00\nSales Tax 1.40\nService Charge 2.00\nTotal 23.40');
+verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
+click(field(a,'tax'),'Revisar de nuevo');correct(a,'tax','1.50');assert.equal(a.$('tax').value,'1.50');assert.equal(a.$('printedTotal').value,'23.40');assign(a);assert.equal(a.$('copy').disabled,true);
+click(field(a,'tax'),'Revisar de nuevo');correct(a,'tax','1.40');
+const fee=find(a.$('smartReview'),x=>x.attrs?.id?.startsWith('smart-f')&&x.textContent.includes('Service Charge'));
+assert.ok(fee);const feeKey=fee.attrs.id.slice(6);click(fee,'Revisar de nuevo');correct(a,feeKey,'3.00');assert.equal(a.state.fees[0].value,'3.00');assert.equal(a.$('printedTotal').value,'23.40');assign(a);assert.equal(a.$('copy').disabled,true);
+click(field(a,feeKey),'Revisar de nuevo');correct(a,feeKey,'2.00');assign(a);assert.equal(a.$('copy').disabled,false);
+a.$('hasFees').value='no';a.render();assert.ok(field(a,'structure'));assert.ok(a.review.pendingCount());assign(a);assert.equal(a.$('copy').disabled,true);
+// A detached confirmation control cannot verify a changed value.
+a=build();importScan(a,'Soda 3.49\nSubtotal 3.49\nTotal 3.49');
+const stale=button(field(a,'g1-price'),'Correcto');
+a.state.items[0].price='3.50';a.render();stale.onclick();
+assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
+
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');
