@@ -25,7 +25,7 @@ async function mock({advanced='ok',backup='ok',controlled=true,cancel=false}={})
  class Channel{
   constructor(){this.port1={close(){}};this.port2={reply:data=>this.port1.onmessage({data})};}
  }
- const navigator={serviceWorker:{controller:{postMessage(m,ports){assert.equal(m.type,'BILLOCATE_OFFLINE_VERSION');ports[0].reply(controlled?'billocate-offline-v0.20-alpha8':'legacy-version');}}}};
+ const navigator={serviceWorker:{controller:{postMessage(m,ports){assert.equal(m.type,'BILLOCATE_OFFLINE_VERSION');ports[0].reply(controlled?'billocate-offline-v0.20-alpha9':'legacy-version');}}}};
  const app=create($,{documentElement:{lang:'es'},baseURI:'https://example.test/'},MockWorker,URL,AbortController,()=>{},(id,m)=>log.push(m),(id,m)=>log.push(m),p=>p,async run=>{calls.push('backup');if(backup==='fail')throw Error('failure');run.cached=backup==='ok';},navigator,Channel,verify,run=>{run.controller.abort();if(run.nativeWorker)run.nativeWorker.terminate();},()=>true,state,setTimeout,clearTimeout);
  await $('prepareOCR').onclick();
  assert.equal(app.busy,false);
@@ -41,6 +41,6 @@ async function mock({advanced='ok',backup='ok',controlled=true,cancel=false}={})
  assert.match(await mock({advanced:'uncached',backup:'uncached'}),/No se pudo preparar/);
  assert.match(await mock({controlled:false}),/Abre la app de nuevo con internet/);
  assert.match(await mock({cancel:true}),/Preparación cancelada/);
- assert.ok(sw.includes("event.data?.type==='BILLOCATE_OFFLINE_VERSION'")&&sw.includes("postMessage('billocate-offline-v0.20-alpha8')"));
+ assert.ok(sw.includes("event.data?.type==='BILLOCATE_OFFLINE_VERSION'")&&sw.includes("postMessage('billocate-offline-v0.20-alpha9')"));
  console.log('Six dual-engine preparation scenarios and service worker version gate passed (mock environment).');
 })().catch(e=>{console.error(e);process.exitCode=1;});

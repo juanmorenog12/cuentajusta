@@ -112,4 +112,19 @@ assign(a);assert.equal(a.$('copy').disabled,true);
 assert.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('.photoCard .photoThumb{transform:none!important;'));
 assert.ok(extra.includes('if(p.rotation%360!==0&&!p.crop)')&&extra.includes('if(img)drawCropThumbnail(p,img)'));
 
+
+// N-02: a high-confidence explicit 1 cannot certify an originally misread 2.
+a=build();highConfidence(a,'1 Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');assign(a);assert.equal(a.$('copy').disabled,true);
+correct(a,'g1-qty','2');verifyAll(a);assign(a);assert.equal(a.state.items.length,2);assert.equal(a.$('copy').disabled,false);
+// N-01: localize exact warnings without suppressing the independent high-qty/odd-cent rules.
+a=build();highConfidence(a,'2 Fries 7.00\n2 x Soda 6.00\nSubtotal 13.00\nTax 0.00\nTip 0.00\nTotal 13.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');assert.equal(field(a,'g2-qty').attrs['data-state'],'clear');
+assert.ok(!a.$('parseStatus').textContent.includes('unidades asignables'));
+// O-01: implicit quantities remain pending but expose the exact row for review.
+a=build();highConfidence(a,'Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assert.ok(button(field(a,'g1-qty'),'Ver fragmento de la factura'));
+assert.ok(field(a,'g1-qty').textContent.includes('Se muestra la línea completa'));
+
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');

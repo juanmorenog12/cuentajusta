@@ -9,12 +9,25 @@ const BillocateReview=(()=>{
  const markScan=()=>{scanCandidate=true;};
  const clearScan=()=>{scanCandidate=false;};
  function makeState(p,bundle,restored=false){
-  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired,quantityWarning:!!p?.notes?.some(n=>/^(?:Cantidad dudosa OCR|Cantidad ambigua|Precio unitario dudoso)(?:\s*:|$)/.test(n))};
+  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired,quantityWarning:false};
   let offset=0;
   if(p){
+   // Match parser warning payloads only to exact source rows. If any warning cannot
+   // be localized unambiguously, retain the conservative whole-bill review.
+   const warnings=p.notes.filter(n=>/^(?:Cantidad dudosa OCR|Cantidad ambigua|Precio unitario dudoso)(?:\s*:|$)/.test(n));
+   const affected=new Set(),raw=$('raw').value;
+   const canonical=x=>x.trim().replace(/\s+/g,' ');
+   for(const warning of warnings){
+    const payload=canonical(warning.slice(warning.indexOf(':')+1)),matches=[];
+    p.items.forEach((row,i)=>{
+     const rows=p.sourceTrace?.items[i]?.quantity?.rows||[];
+     if(rows.length&&payload===canonical(rows.map(x=>raw.slice(x.start,x.end)).join(' ')))matches.push(i);
+    });
+    if(matches.length===1)affected.add(matches[0]);else s.quantityWarning=true;
+   }
    p.items.forEach((row,i)=>{
     const key='g'+(++s.next),members=items.slice(offset,offset+row.qty);offset+=row.qty;
-    s.groups.set(key,{name:row.name,priceTrace:p.sourceTrace?.items[i]?.price,quantityTrace:p.sourceTrace?.items[i]?.quantity});
+    s.groups.set(key,{name:row.name,priceTrace:p.sourceTrace?.items[i]?.price,quantityTrace:p.sourceTrace?.items[i]?.quantity,quantityWarning:affected.has(i)});
     members.forEach(it=>s.itemGroups.set(it.id,key));
    });
    fees.forEach((fee,i)=>{const key='f'+(++s.next);s.feeKeys.set(fee,key);s.feeTrace.set(key,p.sourceTrace?.fees[i]);});
@@ -31,6 +44,10 @@ const BillocateReview=(()=>{
   if(!ranges.length||ranges.some(r=>!r))return [];
   const spans=ranges.map(r=>BillocateEvidence.span(state.bundle,r.start,r.end));
   return spans.every(Boolean)?spans:[];
+ }
+ function rowEvidence(trace){
+  if(!state?.bundle||!trace?.rows?.length)return [];
+  return trace.rows.map(r=>BillocateEvidence.span(state.bundle,r.start,r.end)).filter(Boolean).map(span=>({...span,wholeRow:true}));
  }
  function itemMembers(key){return items.filter(it=>state.itemGroups.get(it.id)===key);}
  function groupPrice(key,value){
@@ -62,7 +79,7 @@ const BillocateReview=(()=>{
    const g=s.groups.get(key),label=[...new Set(group.map(it=>it.name.replace(/\s+\(\d+\/\d+\)$/,'')))].join(' / '),identity=group.map(it=>[it.id,it.name,it.qty]);
    const qty=group.reduce((n,it)=>n+it.qty,0),price=amount(()=>group.reduce((n,it)=>n+cents(it.price),0));
    list.push({key:key+'-price',label:label+' · '+tr('Importe de la línea','Line amount'),value:price,kind:'money',trace:g.priceTrace,sig:signature([identity,group.map(it=>it.price)]),set:v=>groupPrice(key,v)});
-   list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,mandatory:s.quantityWarning||qty>=5||(qty>1&&price!==null&&price%qty!==0),sig:signature(identity),set:v=>groupQuantity(key,v)});
+   list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,mandatory:s.quantityWarning||g.quantityWarning||qty===1||qty>=5||(qty>1&&price!==null&&price%qty!==0),sig:signature(identity),set:v=>groupQuantity(key,v)});
   }
   const sub=amount(()=>chargeSubtotal());
   for(const [id,label] of [['tax',tr('Impuestos','Tax')],['tip',tr('Propina','Tip')]]){
@@ -92,7 +109,7 @@ const BillocateReview=(()=>{
    if(!field){
     const spans=evidence(d.trace);
     const direct=spans.length>0&&d.trace.value===d.value;
-    field={sig:d.sig,spans:direct?spans:[],status:!state.force&&!state.restored&&!d.mandatory&&direct&&spans.every(x=>x.minConf>=THRESHOLD)&&d.value!==null?'clear':'pending',editing:false,draft:'',error:''};
+    field={sig:d.sig,spans:direct?spans:d.kind==='quantity'?rowEvidence(d.trace):[],status:!state.force&&!state.restored&&!d.mandatory&&direct&&spans.every(x=>x.minConf>=THRESHOLD)&&d.value!==null?'clear':'pending',editing:false,draft:'',error:''};
    }else if(field.sig!==d.sig){
     field={sig:d.sig,spans:[],status:'pending',editing:false,draft:'',error:''};
    }
@@ -106,9 +123,14 @@ const BillocateReview=(()=>{
   return desc;
  }
  function pendingCount(){return [...(state?.fields.values()||[])].filter(f=>f.status==='pending').length;}
+ function focusReview(key,editing=false){
+  const box=$('smart-'+key),host=$('smartReview');
+  const target=editing?box?.querySelector?.('input'):host.querySelector?.('[data-state="pending"] button:not(:disabled)');
+  (target||host.querySelector?.('h3'))?.focus?.();
+ }
  function confirmed(d,field){
   if(state?.fields.get(d.key)!==field||d.value===null&&!d.optional)return;
-  field.status='confirmed';field.editing=false;field.error='';invalidate();
+  field.status='confirmed';field.editing=false;field.error='';invalidate();focusReview(d.key);
  }
  function correction(d,field){
   if(state?.fields.get(d.key)!==field)return;
@@ -118,8 +140,8 @@ const BillocateReview=(()=>{
    const fresh=refresh().find(x=>x.key===d.key);
    if(!fresh||fresh.value===null&&!fresh.optional)throw Error(tr('Importe no válido.','Invalid amount.'));
    const current=state.fields.get(d.key);current.status='confirmed';current.editing=false;current.error='';
-   invalidate();
-  }catch(e){field.error=e.message||String(e);render();}
+   invalidate();focusReview(d.key);
+  }catch(e){field.error=e.message||String(e);render();focusReview(d.key,true);}
  }
  async function cropPreview(span,host,bundle){
   try{
@@ -128,19 +150,22 @@ const BillocateReview=(()=>{
    const im=await decodePhoto(photo.file);
    if(!host.isConnected||state?.bundle!==bundle)return;
    if(im.naturalWidth!==photo.width||im.naturalHeight!==photo.height)return;
-   const pad=Math.max(10,(span.y1-span.y0)*.6),x=Math.max(0,span.x0-pad),y=Math.max(0,span.y0-pad),w=Math.min(photo.width-x,span.x1-span.x0+pad*2),h=Math.min(photo.height-y,span.y1-span.y0+pad*2);
+   // CTC token edges are approximate. Expand the highlight by a character-scale step.
+   const step=span.wholeRow?0:Math.max(1,(span.x1-span.x0)/Math.max(1,Array.from(span.text||'').length)*.45);
+   const bx0=Math.max(0,span.x0-step),bx1=Math.min(photo.width,span.x1+step);
+   const pad=Math.max(10,(span.y1-span.y0)*.6),x=Math.max(0,bx0-pad),y=Math.max(0,span.y0-pad),w=Math.min(photo.width-x,bx1-x+pad),h=Math.min(photo.height-y,span.y1-y+pad);
    if(w<=0||h<=0)return;
    const c=document.createElement('canvas'),scale=Math.min(3,640/w,240/h);c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
    const ctx=c.getContext('2d');if(!ctx)return;
    ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,x,y,w,h,0,0,c.width,c.height);
-   ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.strokeRect((span.x0-x)*scale,(span.y0-y)*scale,(span.x1-span.x0)*scale,(span.y1-span.y0)*scale);
+   ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.strokeRect((bx0-x)*scale,(span.y0-y)*scale,(bx1-bx0)*scale,(span.y1-span.y0)*scale);
    c.setAttribute('role','img');c.setAttribute('aria-label',tr('Fragmento de la fotografía original','Original photo excerpt'));host.append(c);
   }catch{} // An unavailable preview never marks a field verified.
  }
  function show(desc){
   const host=$('smartReview');host.replaceChildren();host.hidden=!state;if(!state)return;
   const pending=pendingCount();
-  host.append(el('h3',{},tr('Revisión inteligente','Smart Review')),el('p',{class:pending?'warn':'good'},pending?tr(pending+' datos pendientes de verificar.',pending+' fields need review.'):tr('No quedan alertas individuales. Comprueba la conciliación y el recibo original.','No individual alerts remain. Check reconciliation and the original receipt.')));
+  host.append(el('h3',{tabindex:'-1'},tr('Revisión inteligente','Smart Review')),el('p',{class:pending?'warn':'good',role:'status','aria-live':'polite','aria-atomic':'true'},pending?tr(pending+' datos pendientes de verificar.',pending+' fields need review.'):tr('No quedan alertas individuales. Comprueba la conciliación y el recibo original.','No individual alerts remain. Check reconciliation and the original receipt.')));
   host.append(el('p',{class:'hint'},tr('El verde indica confirmación del usuario. Una lectura sin alertas no garantiza exactitud.','Green means user confirmation. An unflagged reading is not proof of accuracy.')));
   // Keep clear fields accessible without making the main review unnecessarily long.
   const clear=el('details',{class:'smart-clear'});clear.append(el('summary',{},tr('Ver datos sin alertas','View unflagged fields')));
@@ -154,6 +179,7 @@ const BillocateReview=(()=>{
     const preview=btn(tr('Ver fragmento de la factura','View receipt excerpt'),()=>{preview.disabled=true;for(const span of f.spans)cropPreview(span,previewHost,state.bundle);});
     const previewHost=el('div',{class:'smart-previews'});box.append(preview,previewHost);
    }
+   if(f.spans.some(s=>s.wholeRow))box.append(el('small',{},tr('Se muestra la línea completa: no se identificó un número de unidades separado.','Full line shown: no separate quantity token was identified.')));
    const row=el('div',{class:'smart-actions'});
    if(f.editing){
     const inp=input(f.draft,tr('Valor correcto','Correct value'),d.kind==='quantity'?'numeric':'decimal');
@@ -162,7 +188,7 @@ const BillocateReview=(()=>{
    }else if(f.status==='pending'){
     const yes=btn(d.optional?tr('No figura en la factura','Not printed'):tr('Correcto','Correct'),()=>confirmed(d,f));yes.className='smart-yes';yes.disabled=d.value===null&&!d.optional;
     row.append(yes);
-    if(d.set){const no=btn(tr('Incorrecto','Incorrect'),()=>{f.editing=true;f.draft=d.value===null?'':d.kind==='quantity'?String(d.value):dec(d.value);render();});no.className='smart-no';row.append(no);}
+    if(d.set){const no=btn(tr('Incorrecto','Incorrect'),()=>{f.editing=true;f.draft=d.value===null?'':d.kind==='quantity'?String(d.value):dec(d.value);render();focusReview(d.key,true);});no.className='smart-no';row.append(no);}
    }else{
     row.append(btn(f.status==='clear'?tr('Verificar','Verify'):tr('Revisar de nuevo','Review again'),()=>{f.status='pending';invalidate();}));
    }
@@ -176,9 +202,15 @@ const BillocateReview=(()=>{
   state=null;baseApply(p);
   if(active){
    state=makeState(p,bundle);invalidate();
+   // Never disclose a detected unit count while any independent quantity check is pending.
+   if([...state.fields].some(([key,value])=>key.endsWith('-qty')&&value.status==='pending')){
+    const notice=$('parseStatus').children[0];if(notice)setMessage(notice,p.items.length+' líneas de factura. Verifica las cantidades en el recibo original.');
+   }
   }
  };
  render=function(){
+  // The localization registry otherwise retains detached review/parse/fee nodes until a language switch.
+  for(const node of messageBindings.keys())if(!node.isConnected)messageBindings.delete(node);
   if(!state){$('smartReview').hidden=true;$('smartReview').replaceChildren();return baseRender();}
   let desc;
   try{desc=refresh();}catch(e){

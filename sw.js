@@ -1,6 +1,6 @@
 // Only cache public app-shell assets; never store receipt inputs or URL queries.
 const PREFIX='cuenta-justa:'+self.registration.scope+':';
-const CACHE=PREFIX+'v0.20-alpha8';
+const CACHE=PREFIX+'v0.20-alpha9';
 const OCR_CACHE='cuenta-justa-ocr:'+self.registration.scope+':6.0.1-core6.0.0-lang1.0.0';
 const OCR_SCRIPT=new URL('vendor/ocr/tesseract.min.js',self.registration.scope).href;
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./vendor/ppocr/evidence.js','./vendor/ppocr/review.js','./vendor/ppocr/client.js','./vendor/ppocr/worker.js'].map(p=>new URL(p,self.registration.scope).href);
@@ -11,7 +11,7 @@ function appNavigation(req){
 }
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('message',event=>{if(event.data?.type==='CJ_OCR_VERSION'&&event.ports?.[0])event.ports[0].postMessage('6.0.1-core6.0.0-lang1.0.0');if(event.data?.type==='BILLOCATE_OFFLINE_VERSION'&&event.ports?.[0])event.ports[0].postMessage('billocate-offline-v0.20-alpha8');});
+self.addEventListener('message',event=>{if(event.data?.type==='CJ_OCR_VERSION'&&event.ports?.[0])event.ports[0].postMessage('6.0.1-core6.0.0-lang1.0.0');if(event.data?.type==='BILLOCATE_OFFLINE_VERSION'&&event.ports?.[0])event.ports[0].postMessage('billocate-offline-v0.20-alpha9');});
 self.addEventListener('fetch',event=>{
  const req=event.request,nav=appNavigation(req);
  if(req.method==='GET'&&req.url===OCR_SCRIPT){event.respondWith((async()=>{const c=await caches.open(OCR_CACHE);return await c.match(req)||fetch(req);})());return;}

@@ -1,3 +1,8 @@
+# v0.20 alpha 9 — quantity safety and review usability
+
+- Require confirmation for single-unit readings; localize quantity warnings when exact row provenance permits.
+- Show implicit quantity source rows, hide unit count during pending quantity review, expand highlights, improve focus and contrast, prune detached localization nodes. Browser verification and memory profiling pending.
+
 # v0.20 alpha 8 — independent audit fixes
 
 - B-01: enforce quantity review on parser warnings regardless of confidence or reconciled totals; include large and nondivisible quantities.

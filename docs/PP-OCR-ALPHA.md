@@ -1,4 +1,4 @@
-# Billocate v0.20 — experimental integration (alpha 1)
+# Billocate v0.20 — experimental integration and audit history
 
 Development branch only; the public RC2 and its README are not changed. No release or repository rename yet.
 
@@ -42,3 +42,6 @@ The Smart Review feature is implemented. Run the complete legacy and new test su
 - B-01: quantity warnings override confidence. Any quantity ambiguity or uncertain unit-price note conservatively requires review of all imported quantity fields; quantities of at least five or line totals not divisible in cents by quantity also require review. A matching subtotal/total is not proof of correct quantities. Corrections preserve exact-cent allocation.
 - I-01: CSS rotation no longer transforms the thumbnail over controls. Rotated non-cropped images use the existing bounded canvas renderer. Controls have a minimum 44 px height. Actual browser/mobile layout and hit testing remain to be independently checked.
 - The auditor reported 59/63 lines, 7/10 correct receipts, 50/50 Smart Review checks and 61/61 correct excerpts on Alpha 7. The confidence threshold remains 0.90, provisional and not calibrated: all four observed real errors scored at least 0.985. Do not tune on these ten receipts. Official model provenance and real mobile memory measurements remain open.
+
+## Alpha 9 — follow-up to Alpha 8 audit
+Alpha 8 passed the independent Chromium verification (B-01/I-01, 12 suites, 50 UI checks, 61 excerpts, offline dual-engine and tamper checks). Alpha 9 conservatively requires review of single-unit readings (N-02), localizes quantity warnings only on unique exact source rows (otherwise all quantities remain mandatory), shows source rows for implicit quantities (O-01), hides the import unit count when review is pending (N-03), expands token highlights (O-03), improves focus/status (O-05), removes internal brand text (O-06), and prunes detached localization nodes as a possible O-10 retention mitigation. Browser focus/contrast, preview geometry, actual memory growth and revised review workload still require measurement. O-07 filtering and threshold calibration are deferred until Benchmark 100. Official model provenance and physical mobile tests remain release gates.
