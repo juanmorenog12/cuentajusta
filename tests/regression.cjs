@@ -311,6 +311,11 @@ function suite(a,check){
  const tq=a.parseReceipt('DESCRIPCION CANT VALOR\nCerveza 3 180,00\nAguardiente 2 150,00\nSubtotal 5 330,00\nTotal 5 330,00');check(!tq.formatChoices&&tq.items.map(x=>x.qty).join(',')==='3,2'&&tq.sub===33000,'T01 explicit column resolves quantity');
  a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
 
+
+ const alignedCases=[['Banquete      2 150,00\nVino          1 180,00\nPostres       1 090,00\nSubtotal      4 420,00\nTotal         4 420,00',442000,42000],['Cerveza      3 180,00\nAguardiente  2 150,00\nSubtotal     5 330,00\nTotal        5 330,00',533000,33000],['Banquete     3 180,00\nSubtotal     3 180,00\nTotal        3 180,00',318000,18000]];
+ for(const [raw,g,q] of alignedCases){const p=a.parseReceipt(raw);check(!!p.formatChoices,'U01 aligned ambiguity');check(a.parseReceipt(raw,p.formatChoices.grouped).sub===g,'U01 grouped exact');check(a.parseReceipt(raw,p.formatChoices.quantity).sub===q,'U01 quantity exact');a.setup([{id:1,name:'A',autoName:0}],[{id:9,name:'Old',price:'1.00',qty:1,assigned:[1]}]);a.$('raw').value=raw;a.importText();check(a.state.items[0].name==='Old'&&a.$('copy').disabled&&!a.$('checks').textContent.includes('coincide'),'U01 block before choice');}
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
+
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');

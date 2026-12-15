@@ -182,7 +182,7 @@ const RECEIPT_NUMBER='(?:\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d{1,3}(?:\\.\\d{3})+,\\
 const RECEIPT_END=new RegExp(RECEIPT_NUMBER+'$');
 const RECEIPT_DOLLAR=new RegExp('-?\\s*\\$\\s*-?\\s*'+RECEIPT_NUMBER+'(?![\\d.,])','g');
 function boundedReceiptLine(s){return String(s).replace(/[ \t]{9,}/g,'        ');}
-function extractAmount(s){
+function extractAmount(s,aligned=false){
  let line=boundedReceiptLine(s).trimEnd(),negative=false;
  if(line.length>12000)throw Error('Línea OCR demasiado larga.');
  if(/[-)]$/.test(line)){negative=true;line=line.slice(0,-1).trimEnd();}
@@ -203,7 +203,7 @@ function extractAmount(s){
  let v=m[0].replace(/[ \u00a0\u202f]/g,'');
  if(v.includes('.')&&v.includes(','))v=v.lastIndexOf('.')>v.lastIndexOf(',')?v.replace(/,/g,''):v.replace(/\./g,'').replace(',','.');
  const spaceGroup=m[0].match(/^(\d{1,3}) (\d{3}[.,]\d{2})$/);
- const alternative=spaceGroup&&name&&/\S $/.test(prior)&&!/\$\s*$/.test(prior)?{name:name+' '+spaceGroup[1],value:cents((negative?'-':'')+spaceGroup[2],true)}:null;
+ const alternative=spaceGroup&&name&&(/\S $/.test(prior)||(aligned&&/\S[ \t]{2,}$/.test(prior)))&&!/\$\s*$/.test(prior)?{name:name+' '+spaceGroup[1],value:cents((negative?'-':'')+spaceGroup[2],true)}:null;
  let value;try{value=cents((negative?'-':'')+v,true);}catch(e){if(!alternative)throw e;return {...alternative,uncertain:true};}
  return {value,name,...(alternative?{alternative}:{})};
 }
@@ -442,6 +442,20 @@ function suggestSubtotalCorrection(lines,printed){
  return matches.length===1?matches[0]:null;
 }
 function parseReceipt(text,forced=null){
+ if(forced&&forced.aligned)return parseReceiptInternal(text,forced.bits,true);
+ const original=parseReceiptInternal(text,forced,false);
+ if(forced||!/[^ \t\r\n][ \t]{2,}\d{1,3} \d{3}[.,]\d{2}(?:[ \t]*$)/m.test(text))return original;
+ const expanded=parseReceiptInternal(text,null,true);
+ // Wide column gaps alone are not proof of a quantity. Only offer the
+ // alternatives when both complete readings can reconcile.
+ if(expanded.formatChoices){
+  original.formatChoices={grouped:{aligned:true,bits:expanded.formatChoices.grouped},quantity:{aligned:true,bits:expanded.formatChoices.quantity}};
+  original.reviewRequired=true;
+  if(!original.notes.some(n=>n.startsWith('Posible cantidad')))original.notes.push('Posible cantidad en subtotal o total: la coincidencia matemática no confirma el formato.');
+ }
+ return original;
+}
+function parseReceiptInternal(text,forced=null,aligned=false){
  const joinedInput=joinReceiptPriceLines(text),receiptLines=joinedInput.text.split(/\r?\n/);
  const out={items:[],fees:[],tax:0,tip:0,sub:null,total:null,notes:[],ignored:[],reviewRequired:false},candidates=[],included=[];
  let suggestions=false,seenTotal=false,seenSub=false,taxSeen=false,tipSeen=false,qtyColumn=false;
@@ -450,7 +464,7 @@ function parseReceipt(text,forced=null){
   if(isTipGuide(line)){suggestions=true;out.ignored.push(line);continue;}
   if(isTipGuideRow(line)&&!/^\s*\d+(?:[.,]\d+)?\s*%\s+off\b/i.test(line)){out.ignored.push(line);continue;}if(suggestions&&/%/.test(line)&&/^(?:tip|propina|gratuity|good|great|excellent|fair|generous|recommended)\b/i.test(normalize(line))){out.ignored.push(line);continue;}
   let a;
-  try{a=extractAmount(line);if(!a){const recovered=recoverNoisyPrice(line);if(recovered){a=extractAmount(recovered);if(a)out.notes.push('Posible ruido OCR: '+line);}}}
+  try{a=extractAmount(line,aligned);if(!a){const recovered=recoverNoisyPrice(line);if(recovered){a=extractAmount(recovered,aligned);if(a)out.notes.push('Posible ruido OCR: '+line);}}}
   catch{out.notes.push('Importe no reconocido: '+line);continue;}
   if(!a||!a.name){
    if(a&&!a.name){if(suggestions){out.ignored.push(line);continue;}out.notes.push('Línea con importe sin clasificar: '+line);continue;}
