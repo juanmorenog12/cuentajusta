@@ -1,4 +1,10 @@
 # Historial
+## 0.18 beta
+- T-03: seis dependencias OCR alojadas en el mismo origen, fijadas con SHA-256 y licencias upstream. Los archivos grandes se reconstruyen desde fragmentos binarios; se comprueba la huella completa antes de ejecutar. CSP sin CDN; modelos verificados transferidos al worker y caché de idioma interna deshabilitada.
+- T-02: descarga con progreso de bytes, límite de inactividad de 30 s y conservación de archivos completos verificados; preparación offline explícita y caché del bootstrap con SRI. La descarga no consume el presupuesto fijo de reconocimiento. Se comprueba la versión del service worker antes de confirmar la preparación offline.
+- U-01: elección explícita entre cantidades/miles también en columnas OCR alineadas cuando ambas lecturas cuadran. Tres variantes nuevas verificadas; corpus previo sin cambios.
+- U-02: normalizar cero negativo en el proyector de snapshots para Node.
+- 4195 comprobaciones de regresión en DOM simulado, 251 snapshots y 29 verificaciones de ciclo de vida/CSP/offline simuladas; añadido test de integridad de assets y arnés de Chromium. Validación independiente de navegador y dispositivos reales pendiente.
 ## 0.17 beta
 - H-08: redondeo conjunto exacto de productos compartidos mediante flujo integral. Cada fila conserva su importe; cada persona queda en piso/techo del consumo racional acumulado. El consumo en vivo, el cálculo y el desglose utilizan la misma asignación determinista.
 - T-01: cuando ambas lecturas (miles y cantidad) son matemáticamente posibles, se muestran antes de importar. No se modifica la cuenta ni se habilita copiar/compartir hasta elegir. Una cabecera de cantidad explícita permite usar esa lectura. La selección todavía requiere revisión general. El borrador no guarda texto OCR ni opciones sin elegir.

@@ -1,4 +1,4 @@
-# Cuenta justa v0.17 beta — GEN-001
+# Cuenta justa v0.18 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -44,3 +44,6 @@ OCR cancelable con límites de espera, SRI del script y worker, CSP, corrección
 
 ## v0.17 — Fair Split 2.0
 Ejecutar `node tests/regression.cjs`, `node tests/audit-corpus.cjs` y `node tests/ocr-lifecycle.cjs`. El corpus independiente contiene 251 entradas sintéticas; sus snapshots detectan regresiones, no certifican la interpretación. Las opciones OCR pendientes no se guardan en borradores. No se incorporan recibos reales.
+
+## v0.18 — Final Security & Offline OCR
+El OCR descarga exclusivamente archivos fijados de `vendor/ocr/`, verifica SHA-256 de cada archivo reconstruido y conserva en una caché independiente las dependencias públicas completas. Selecciona **Preparar OCR sin conexión** antes de salir de cobertura; el navegador puede expulsar la caché. No se almacenan fotos. La descarga inicial del núcleo compatible y los dos idiomas suma unos 9,2 MB sin compresión. Ejecutar también `node tests/ocr-assets.cjs` y `CHROME_BIN=/ruta/chromium node tests/ocr-browser.cjs`.
