@@ -4,7 +4,8 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),data=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','audit-v016.json'),'utf8'));
 const script=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][1][1];
 const parse=new Function(script.slice(script.indexOf('function cents('),script.indexOf('let nextId='))+'\nreturn parseReceipt;')();
-const project=p=>JSON.parse(JSON.stringify({items:p.items.map(x=>[x.name,x.price,x.qty]),fees:p.fees.map(x=>[x.name,x.value,x.mode,!!x.individual]),tax:p.tax,tip:p.tip,sub:p.sub,total:p.total}));
+const n0=n=>n===0?0:n;
+const project=p=>({items:p.items.map(x=>[x.name,n0(x.price),x.qty]),fees:p.fees.map(x=>[x.name,n0(x.value),x.mode,!!x.individual]),tax:n0(p.tax),tip:n0(p.tip),sub:n0(p.sub),total:n0(p.total)});
 assert.equal(data.cases.length,251);
 let choices=0;
 for(const c of data.cases){
