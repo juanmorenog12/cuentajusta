@@ -1,4 +1,4 @@
-# Cuenta justa v0.15.3 beta — GEN-001
+# Cuenta justa v0.16 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -38,3 +38,6 @@ Añade hasta 12 fotos de una sola factura, ordenadas de arriba hacia abajo. Repi
 La aplicación básica se almacena localmente al cargarla mediante HTTPS. No conserva los datos introducidos al cerrar o recargar salvo que el usuario active voluntariamente el borrador local. El OCR usa Tesseract.js 6.0.1 (Apache-2.0) desde jsDelivr tras confirmación; pueden descargarse también archivos de motor e idiomas de terceros. El código de la app no envía fotografías a servidores; el OCR externo no fue auditado ni se pudo probar integralmente en el entorno de desarrollo. No se garantiza OCR sin conexión. Usa entrada manual o Live Text si falla. No subas fotos de facturas, claves o información personal al repositorio.
 
 Documentación: https://github.com/naptha/tesseract.js ; https://docs.github.com/en/pages
+
+## v0.16
+OCR cancelable con límites de espera, SRI del script y worker, CSP, corrección offline con parámetros y mejoras del analizador. El núcleo y los modelos de idioma no tienen aún verificación integral. Ver [SECURITY.md](SECURITY.md). Ejecutar `node tests/regression.cjs` y `node tests/ocr-lifecycle.cjs`; ambas suites son simuladas, no pruebas de navegador.

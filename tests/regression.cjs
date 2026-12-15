@@ -269,6 +269,29 @@ function suite(a,check){
  a.state.fees[0].mode='person';a.state.fees[0].personId=99;a.drawFees();check(a.$('fees').textContent.includes('eliminada'),'Q06 removed person message');
  a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
 
+
+ const s01=a.parseReceipt('Menu 2 000,00\nVino 45,00\nSubtotal 2 045,00\nTotal 2 046,00');
+ check(s01.items[0].price===200000&&s01.sub===204500&&s01.total===204600&&s01.reviewRequired,'S01 fallback to subtotal');
+ const s01b=a.parseReceipt('A 1 100,00\nSubtotal 1 100,00\nPropina 1 000,00\nTotal 2 150,00');check(s01b.items[0].price===110000&&s01b.tip===100000&&s01b.reviewRequired,'S01 unresolved tip not zero');
+ const s01c=a.parseReceipt('Burger 1 000,00\nSubtotal 1 000,00\nIVA incluido 1 190,00\nTotal 1 000,00');check(s01c.items[0].price===100000&&s01c.tax===0&&s01c.reviewRequired,'S01 irrelevant included ambiguity does not erase consensus');
+ check(a.parseReceipt('Menu 2 000,00').items[0].price===200000,'S01 no zero fallback without reference');
+ const s02=a.parseReceipt('Cerveza 3 180,00\nAguardiente 2 150,00\nSubtotal 5 330,00\nTotal 5 330,00');
+ check(s02.items.map(x=>x.price).join(',')==='18000,15000'&&s02.sub===33000&&s02.total===33000&&s02.reviewRequired&&s02.notes.some(x=>x.startsWith('Posible cantidad')),'S02 count collision flagged and smaller provisional');
+ const s02b=a.parseReceipt('Cerveza 3 180,00\nSubtotal 3 180,00\nTotal 3 180,00');check(s02b.items[0].price===18000&&s02b.reviewRequired,'S02 single count collision');
+ const s03=a.parseReceipt('DESCRIPCION CANT VALOR\nCerveza 3 180,00\nAguardiente 2 150,00\nSubtotal 5 330,00\nTotal 330,00');
+ check(s03.items.length===2&&s03.items.map(x=>x.qty).join(',')==='3,2'&&s03.sub===33000,'S03 CANT VALOR header');
+ const s03b=a.parseReceipt('DESCRIPCION CANT VALOR\nCerveza 3 30,00\nSubtotal 3 30,00\nTotal 30,00');check(s03b.items.length===1&&s03b.items[0].qty===3&&s03b.sub===3000,'S03 subtotal small integer column');
+ for(const label of ['Dto.','Dcto empleado','Desc. jubilado','Cortesía postre','Anulado postre','Oferta','Ahorro','Bono','Gift card','Loyalty reward','Refund burger','Military 10% off','Ajuste desconocido']){
+  const p=a.parseReceipt('Meal 30.00\n'+label+' -3,00\nTotal 27.00');
+  check(p.fees[0]?.value===-300&&p.fees[0]?.mode==='pending','S04 negative adjustment '+label);
+ }
+ const s04={name:'Ajuste desconocido',value:'-2.00',type:'fixed',mode:'proportional'};a.normalizeFeeDecision(s04,true);check(s04.mode==='pending','S04 manual unknown negative pending');
+ const s05=a.parseReceipt(Array.from({length:9},(_,i)=>'Meal '+String.fromCharCode(65+i)+' 1 100,00').join('\n')+'\nSubtotal 9 900,00\nTotal 9 900,00');check(s05.items.every(x=>x.price===110000)&&s05.sub===990000&&s05.reviewRequired,'S05 homogeneous grouping above search limit');
+ a.setup([{id:1,name:'A',autoName:0}],[{id:9,name:'Old',price:'1.00',qty:1,assigned:[1]}]);a.$('raw').value='Cerveza 3 180,00\nSubtotal 3 180,00\nTotal 3 180,00';a.importText();a.state.items[0].assigned=[1];a.$('reviewed').checked=true;a.render();
+ check(a.$('copy').disabled&&a.$('checks').textContent.includes('coincide provisionalmente'),'S02 provisional checks before acknowledgement');
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
+ check(a.buildDetailedShare(a.compute(),['A','B']).includes('Propina:')&&a.buildDetailedShare(a.compute(),['A','B']).includes('Impuestos:'),'H12 Spanish share labels');
+
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');

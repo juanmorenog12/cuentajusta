@@ -1,4 +1,10 @@
 # Historial
+## 0.16 beta
+- S-01–S-05: recuperación por subtotal si falla el total, consenso por candidato, aviso de falsa conciliación con cantidades, cabeceras CANT/VALOR, ajustes negativos pendientes y alternativas homogéneas aun por encima de ocho candidatos.
+- H-03: cancelación del OCR, límites de descarga/inicialización/preparación/reconocimiento y límite total, terminación del worker y descarte de resultados tardíos.
+- H-04: SRI del script y worker de Tesseract 6.0.1, CSP con hashes y núcleo fijado en 6.0.0. Núcleo y datos de idioma aún no tienen SRI de extremo a extremo; ver SECURITY.md.
+- H-12: etiquetas españolas de propina e impuestos. H-15: navegación offline canónica para / e index.html con parámetros, sin almacenar las consultas.
+- 1170 comprobaciones de regresión (370 fuera de bucles matemáticos) y 25 comprobaciones de ciclo de OCR/CSP/offline, todas simuladas. Falta comprobar el CDN real, CSP, OCR y cancelación en Chromium/Safari; no se declara resuelto H-04 por completo.
 ## 0.15.3 beta
 - Cuarta auditoría P-03/P-06/Q-01–Q-08: confirmación explícita de descuentos para toda la mesa, descuentos personales y genéricos pendientes, conciliación acotada a ocho importes ambiguos en productos, impuestos, propinas, cargos y referencias, grupos iguales/proporcionales y cargos positivos dirigidos, cabeceras de cantidad, avisos y controles accesibles.
 - 1145 comprobaciones en DOM simulado; 345 fuera de bucles matemáticos. Pendiente navegador real, OCR real y auditoría independiente. La confirmación global no se guarda en borradores; los importes ambiguos siguen requiriendo revisión.
