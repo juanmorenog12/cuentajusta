@@ -2,12 +2,6 @@
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
-## Publicar en GitHub Pages (plan Free)
-1. Crea un repositorio NUEVO público, por ejemplo `cuenta-justa`, bajo tu propia cuenta. No uses un repositorio existente. No necesitas GitHub Pro ni introducir datos de pago.
-2. Extrae el ZIP y sube los archivos de esta carpeta al nivel raíz del repositorio, incluidos `icons/` y `.nojekyll` si tu interfaz los admite. Confirma los archivos antes de hacer commit.
-3. En Settings > Pages, selecciona Deploy from a branch, main, /(root), Save. No crees workflows de pago ni dominios personalizados.
-4. Abre el enlace HTTPS que muestra Pages. En Safari, Compartir > Añadir a pantalla de inicio.
-
 ## Novedades de v0.11
 Tema claro u oscuro, consumo por persona en vivo, validación de nombres únicos y compartir nativo solo en teléfonos compatibles. Opcionalmente activa el borrador local para recuperar los importes y asignaciones; no se guardan imágenes ni texto OCR. Para pruebas locales ejecuta `node tests/regression.cjs`. El modo de pruebas simula el DOM y no sustituye Safari real.
 
