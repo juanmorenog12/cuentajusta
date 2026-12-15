@@ -1,4 +1,4 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vj1PYlMErhiaKrUMveTsTkVA4rmckha2PoaNYqRgUcM=' 'sha256-VJQ2tdvO9uL91ND5UF8CPs2ZlmA2BjYWdGTB91lI+60=' 'sha256-AtRW0zS16HF6p6y02+D3YdEAznF9lJ1UrXdh5BH3vNY=' 'sha256-Ci/nvymUC1JW5nLixqMd780+V8wOvIGv3cfmEEnCy/g=' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/6.0.1/tesseract.min.js https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0/; worker-src 'self' blob:; connect-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; font-src 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta Justa · Smart Scan 0.17</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b1014"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vj1PYlMErhiaKrUMveTsTkVA4rmckha2PoaNYqRgUcM=' 'sha256-VJQ2tdvO9uL91ND5UF8CPs2ZlmA2BjYWdGTB91lI+60=' 'sha256-AtRW0zS16HF6p6y02+D3YdEAznF9lJ1UrXdh5BH3vNY=' 'sha256-Ci/nvymUC1JW5nLixqMd780+V8wOvIGv3cfmEEnCy/g=' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'self'; font-src 'self'"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cuenta Justa · Smart Scan 0.18</title><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b1014"><link rel="apple-touch-icon" href="./icons/icon-192.png"><style>
 :root{color-scheme:dark;--bg:var(--cj-0b1014);--panel:var(--cj-141b21);--line:var(--cj-29343b);--muted:var(--cj-a7b3ba);--accent:var(--cj-a9efd4);--text:var(--cj-f0f5f3);--soft:var(--cj-19242a);--ink:var(--cj-10251e);--warn:var(--cj-f1d08b);--danger:var(--cj-ffb5ac);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-synthesis:none;--radius:22px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;color:var(--text);font-size:16px;line-height:1.5;background:radial-gradient(ellipse at 50% -10%,var(--cj-20352f) 0,transparent 44rem),var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}main{max-width:790px;margin:0 auto;padding:26px 24px 32px}button,input,select,textarea{font:inherit;min-width:0}button,input,select,textarea{border:1px solid var(--line);border-radius:12px;background:var(--cj-10181d);color:var(--text);padding:11px 13px}input,textarea,select{width:100%;min-height:48px}input::placeholder,textarea::placeholder{color:var(--cj-87969e)}input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.upload:focus-within{outline:2px solid var(--accent);outline-offset:3px}button{cursor:pointer;min-height:46px;background:var(--soft);font-weight:600;transition:background .15s,border-color .15s,transform .15s}button:hover:not(:disabled){background:var(--cj-25343b);border-color:var(--cj-536963)}button:active:not(:disabled){transform:translateY(1px)}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--accent);color:var(--ink);border:1px solid var(--accent);font-weight:750}button.primary:hover:not(:disabled){background:var(--cj-c7f9e6);border-color:var(--cj-c7f9e6)}a{color:var(--accent)}[hidden]{display:none!important}p{margin:0 0 12px;color:var(--muted)}small{color:var(--muted);font-size:13px;line-height:1.55}h1,h2,h3{margin:0;letter-spacing:-.035em}h1{font-size:clamp(34px,6vw,48px);line-height:1.08;font-weight:760}h2{font-size:25px;line-height:1.2;font-weight:730}svg{display:block;flex-shrink:0} .brandbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750;letter-spacing:-.02em}.brandmark{width:38px;height:38px;display:grid;place-items:center;border:1px solid var(--cj-41685b);border-radius:12px;color:var(--accent);background:var(--cj-203d33)}.tag{font-size:11px;letter-spacing:.09em;color:var(--muted);font-weight:600;white-space:nowrap}.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:25px}.hero p{margin:9px 0 0;max-width:390px;font-size:15px}.hero-total{min-width:135px;text-align:right;flex-shrink:0}.hero-total span{display:block;color:var(--muted);font-size:12px;font-weight:600}.hero-total strong{font-size:25px;letter-spacing:-.035em;color:var(--accent);font-variant-numeric:tabular-nums}.journey{margin:0 0 18px;border:1px solid var(--line);border-radius:19px;padding:14px;background:var(--cj-10181de8)}.journey-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:8px}.journey-top strong{font-size:13px;letter-spacing:.005em}.link-button{border:0;background:none;padding:4px 2px;min-height:32px;font-size:12px;color:var(--accent)}.link-button:hover:not(:disabled){background:none;text-decoration:underline}.step-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.step-button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:7px 2px 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);font-size:12px;font-weight:650;white-space:nowrap;min-height:62px}.step-button .step-dot{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--cj-263239);color:var(--cj-bac7c9);font-size:12px;font-weight:750}.step-button[aria-current=step]{background:var(--cj-213d33);border-color:var(--cj-365e4e);color:var(--accent)}.step-button[aria-current=step] .step-dot{background:var(--accent);color:var(--ink)}.step-button.visited:not([aria-current]) .step-dot{border:1px solid var(--cj-4d7767);color:var(--accent)}.journey-track{height:3px;background:var(--cj-28343a);border-radius:4px;margin-top:12px;overflow:hidden}.journey-track span{display:block;height:100%;width:20%;border-radius:4px;background:var(--accent);transition:width .18s ease}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:26px;margin:0 0 14px;box-shadow:0 10px 28px var(--cj-0002)}.panel-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:20px}.panel-icon{display:grid;place-items:center;flex:0 0 43px;height:43px;background:var(--cj-223b32);border:1px solid var(--cj-34594b);border-radius:13px;color:var(--accent)}.panel-heading p{font-size:14px;margin:5px 0 0}.eyebrow{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.11em;color:var(--accent);font-weight:750;margin-bottom:5px}.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}.upload{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;margin:0;padding:17px;border:1px dashed var(--cj-4b7363);border-radius:16px;background:var(--cj-1b2d28);color:var(--text);cursor:pointer;min-height:125px;overflow:hidden}.upload svg{color:var(--accent);margin-bottom:2px}.upload strong{font-size:15px;line-height:1.3}.upload small{font-size:12px}.upload input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;margin:0;padding:0}.upload:has(input:disabled){opacity:.5;cursor:not-allowed}.upload:hover{background:var(--cj-233a31)}.photo-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.photo-meta p{margin:0;font-size:13px;font-weight:650}.photo-meta button{font-size:12px;color:var(--muted);padding:6px 8px;min-height:32px;background:transparent;border:0}.hint{font-size:13px;color:var(--muted);margin:10px 0 14px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:0}.row>button{flex:0 0 auto}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}label{display:block;color:var(--muted);font-size:13px;font-weight:600;margin:10px 0}label input,label select{margin-top:6px;font-size:16px;font-weight:400}#scan,#copy{width:100%;margin-top:8px;min-height:52px;font-size:16px}#addPerson,#addItem,#addFee{border:1px dashed var(--cj-4b7363);background:var(--cj-1a2a26);color:var(--accent);width:100%;margin-top:14px;min-height:46px}.note-box{border:1px solid var(--line);background:var(--cj-11191e);border-radius:13px;padding:10px 13px;margin-top:14px}.note-box p{font-size:13px;margin:7px 0 0}details{margin:12px 0;color:var(--muted);font-size:14px}summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:650;padding:5px 0}details textarea{margin-top:10px}textarea{min-height:130px;resize:vertical}progress{display:block;width:100%;height:8px;border:0;accent-color:var(--accent);margin:14px 0}#scanStatus,#parseStatus,#copyStatus{font-size:13px;margin-top:9px;overflow-wrap:anywhere}#parseStatus:empty,#scanStatus:empty,#copyStatus:empty{display:none}#parseStatus p{margin:0 0 4px}.photoCard{border:1px solid var(--line);border-radius:14px;background:var(--cj-11191e);padding:12px;overflow:hidden}.photoCard small{display:block;overflow-wrap:anywhere;margin-bottom:8px}.photoThumb{display:block;width:100%;height:160px;object-fit:contain;background:var(--cj-0b1115);border-radius:8px;margin-bottom:10px}.photoCard .row button{flex:1 1 auto;min-height:40px;padding:6px 8px;font-size:12px}#photoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin-bottom:8px}#photoList:empty{display:none}#people .row{background:var(--cj-10181d);border:1px solid var(--line);border-radius:14px;padding:9px;margin-bottom:8px}#people input{background:transparent;border-color:transparent;font-weight:600}#people button,.item .row button:last-child,.fee .row button{font-size:13px;color:var(--cj-d9a9a5)}#people button:hover:not(:disabled),.item .row button:last-child:hover:not(:disabled),.fee .row button:hover:not(:disabled){color:var(--danger)}.item,.fee{border:1px solid var(--line);border-radius:15px;background:var(--cj-10181d);padding:14px;margin-bottom:10px}.item .row input:first-child{flex:2;min-width:100px;font-weight:600}.item .row input:nth-child(2){max-width:110px;font-variant-numeric:tabular-nums;text-align:right;color:var(--accent);font-weight:700}.item>.row:nth-child(2){margin-top:10px}.item>.row:nth-child(2)>small{flex:0 0 auto}.item>.row:nth-child(2)>input{max-width:70px;min-height:40px;text-align:center}.item>.row:nth-child(2)>button{font-size:12px;color:var(--muted);min-height:40px}.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 7px;padding-top:11px;border-top:1px solid var(--line)}.chips button{min-height:44px;padding:8px 13px;border-radius:99px;color:var(--cj-c1cdce);background:var(--cj-202d34);font-size:14px;border:1px solid var(--cj-36454b);overflow-wrap:anywhere;max-width:100%}.chips button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:var(--accent);font-weight:750}.item:has(.chips button[aria-pressed=true]){border-color:var(--cj-45695b)}.fee .row input:first-child{flex:2}.fee .row input:nth-child(3){max-width:100px}.fee>select{margin-top:8px}.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}.line span:first-child{overflow-wrap:anywhere}.line span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:650}.line.total{background:var(--cj-213b31);border:1px solid var(--cj-3b6654);border-radius:14px;margin:14px 0 6px;padding:16px;color:var(--accent);font-size:22px;letter-spacing:-.025em;font-weight:750}.line.total~.line{font-size:15px;padding:16px 0}.line.total~.line span:last-child{font-size:22px;color:var(--accent)}.good,.bad,.warn{border-radius:11px;padding:11px 13px;font-size:13px;line-height:1.5;margin:9px 0}.good{color:var(--accent);background:var(--cj-1c342b);border:1px solid var(--cj-345747)}.bad{color:var(--danger);background:var(--cj-382527);border:1px solid var(--cj-66413f)}.warn{color:var(--warn);background:var(--cj-302a1c);border:1px solid var(--cj-55462b)}.review-label{display:flex;align-items:flex-start;gap:11px;padding:14px;background:var(--cj-10191e);border:1px solid var(--line);border-radius:13px;font-size:14px;color:var(--text);font-weight:500;margin:14px 0 0}.review-label input{width:20px!important;min-height:20px;height:20px;margin:2px 0 0!important;accent-color:var(--accent);flex:0 0 20px}.bottom-nav{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;align-items:center;background:var(--cj-10181df5);border:1px solid var(--line);border-radius:17px;padding:10px;margin:18px 0 15px;box-shadow:0 -8px 28px var(--cj-0004);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}.bottom-nav button{min-height:49px}.bottom-nav #uiPrev{flex:0 0 auto}.bottom-nav #uiNext{flex:1}.bottom-nav .nav-label{flex:0 0 auto;font-size:12px;color:var(--muted);padding:0 8px}.utility{font-size:12px;color:var(--muted);margin-top:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.utility .status{font-size:12px;margin:0;color:var(--muted);max-width:420px}.utility details{margin:0}.utility summary{font-size:12px}.utility details p{max-width:300px;font-size:12px}.footer{border-top:1px solid var(--line);padding-top:16px;margin-top:14px;display:flex;justify-content:space-between;gap:12px}.footer small{font-size:11px;max-width:530px}.footer .tag{color:var(--muted);font-size:10px}.muted{color:var(--muted)}.screen-reader{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:520px){main{padding:17px 14px max(18px,env(safe-area-inset-bottom))}.brandbar{margin-bottom:21px}.hero{align-items:flex-end;gap:9px;margin-bottom:19px}.hero h1{font-size:35px}.hero p{font-size:13px;max-width:230px}.hero-total{min-width:98px}.hero-total strong{font-size:21px}.hero-total span{font-size:11px}.journey{padding:10px;margin-bottom:13px;border-radius:16px}.step-button{font-size:10px;gap:5px;min-height:57px}.step-button .step-dot{width:25px;height:25px}.panel{padding:18px 15px;border-radius:19px}.panel-heading{gap:10px;margin-bottom:17px}.panel-heading h2{font-size:23px}.panel-heading p{font-size:13px}.panel-icon{flex-basis:39px;height:39px}.upload{padding:12px;min-height:116px}.upload strong{font-size:14px}.upload small{font-size:11px}.upload-grid{gap:8px}.grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}.item,.fee{padding:11px}.item .row input:first-child{flex:1 1 100%;min-width:0}.item .row input:nth-child(2){flex:1;max-width:none;text-align:left}.fee .row>*{flex:1 1 42%}.fee .row input:nth-child(3){max-width:none}.bottom-nav{padding:8px;bottom:max(0px,env(safe-area-inset-bottom));border-radius:15px}.bottom-nav #uiPrev{padding:10px 12px}.bottom-nav .nav-label{padding:0 2px;font-size:11px}.footer{flex-direction:column;gap:6px}.tag{font-size:10px}}
@@ -69,12 +69,12 @@ main:has([data-ui-step="3"]:not([hidden])) .bottom-nav:not([hidden]){position:st
 .item input[type=number]{min-width:44px;min-height:44px}
 #amountAmbiguityDetails[hidden]{display:none}
 #amountAmbiguityDetails p{overflow-wrap:anywhere}
-#cancelScan{margin-top:8px;min-height:44px;width:100%}#cancelScan[hidden]{display:none}
+#prepareOCR{margin-top:8px;min-height:44px;width:100%}#ocrDownloadProgress[hidden]{display:none}#cancelScan{margin-top:8px;min-height:44px;width:100%}#cancelScan[hidden]{display:none}
 .format-option{border:1px solid var(--line);padding:12px;border-radius:12px;margin:10px 0;overflow-wrap:anywhere}.format-option p{margin:5px 0}.format-option button{width:100%;min-height:44px}.format-lines{max-height:240px;overflow:auto;padding-left:20px}#formatDecision[hidden]{display:none}
 </style></head><body><main>
-<header><div class="brandbar"><div class="brand"><span class="brandmark"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span> Cuenta Justa<span class="screen-reader"> — Project Genesis</span></div><div class="brand-actions"><span class="tag">V0.17 · BETA</span><button type="button" id="themeToggle" class="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema"><svg id="themeSun" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg id="themeMoon" hidden aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11z"/></svg></button><button type="button" id="languageToggle" class="language-toggle" aria-label="Switch to English" title="Switch to English"><span id="flagES"><svg aria-hidden="true" viewBox="0 0 30 20" width="25" height="17"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg></span><span id="flagEN" hidden><svg aria-hidden="true" viewBox="0 0 30 20" width="25" height="17"><defs><pattern id="flagUSStripes" width="30" height="3.076923" patternUnits="userSpaceOnUse"><rect width="30" height="1.538462" fill="#b22234"/></pattern><pattern id="flagUSStars" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".27" fill="#fff"/><circle cx="1.8" cy="1.8" r=".27" fill="#fff"/></pattern></defs><rect width="30" height="20" fill="#fff"/><rect width="30" height="20" fill="url(#flagUSStripes)"/><rect width="12" height="10.77" fill="#3c3b6e"/><rect width="12" height="10.77" fill="url(#flagUSStars)"/></svg></span><span id="languageCode">ES</span></button></div></div><div class="hero"><div><h1>Divide sin dudas.</h1><p>Tu factura, cada consumo y lo que paga cada persona.</p></div><div class="hero-total"><span>Total de la cuenta</span><strong id="uiTotal">—</strong></div></div></header>
+<header><div class="brandbar"><div class="brand"><span class="brandmark"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span> Cuenta Justa<span class="screen-reader"> — Project Genesis</span></div><div class="brand-actions"><span class="tag">V0.18 · BETA</span><button type="button" id="themeToggle" class="theme-toggle" aria-label="Cambiar tema" title="Cambiar tema"><svg id="themeSun" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg id="themeMoon" hidden aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.2a9 9 0 1 0 11 11z"/></svg></button><button type="button" id="languageToggle" class="language-toggle" aria-label="Switch to English" title="Switch to English"><span id="flagES"><svg aria-hidden="true" viewBox="0 0 30 20" width="25" height="17"><rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/></svg></span><span id="flagEN" hidden><svg aria-hidden="true" viewBox="0 0 30 20" width="25" height="17"><defs><pattern id="flagUSStripes" width="30" height="3.076923" patternUnits="userSpaceOnUse"><rect width="30" height="1.538462" fill="#b22234"/></pattern><pattern id="flagUSStars" width="2.4" height="2.4" patternUnits="userSpaceOnUse"><circle cx=".6" cy=".6" r=".27" fill="#fff"/><circle cx="1.8" cy="1.8" r=".27" fill="#fff"/></pattern></defs><rect width="30" height="20" fill="#fff"/><rect width="30" height="20" fill="url(#flagUSStripes)"/><rect width="12" height="10.77" fill="#3c3b6e"/><rect width="12" height="10.77" fill="url(#flagUSStars)"/></svg></span><span id="languageCode">ES</span></button></div></div><div class="hero"><div><h1>Divide sin dudas.</h1><p>Tu factura, cada consumo y lo que paga cada persona.</p></div><div class="hero-total"><span>Total de la cuenta</span><strong id="uiTotal">—</strong></div></div></header>
 <nav class="journey" id="journey" aria-label="Pasos de la cuenta" hidden><div class="journey-top"><strong id="uiStepLabel">Paso 1 de 5</strong><button type="button" id="uiToggle" class="link-button" aria-pressed="false">Ver todo</button></div><div class="step-list"><button type="button" class="step-button"><span class="step-dot" aria-hidden="true">1</span>Importar</button><button type="button" class="step-button"><span class="step-dot" aria-hidden="true">2</span>Personas</button><button type="button" class="step-button"><span class="step-dot" aria-hidden="true">3</span>Productos</button><button type="button" class="step-button"><span class="step-dot" aria-hidden="true">4</span>Revisar</button><button type="button" class="step-button"><span class="step-dot" aria-hidden="true">5</span>Resultado</button></div><div class="journey-track" aria-hidden="true"><span id="uiTrack"></span></div></nav>
-<section class="panel" data-ui-step="1" aria-labelledby="uiHeading1"><div class="panel-heading"><span class="panel-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div><span class="eyebrow">Paso 1</span><h2 id="uiHeading1" tabindex="-1">Importar factura</h2><p>Fotografía el recibo o pega el texto.</p></div></div><div class="upload-grid"><label class="upload"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L5 21"/></svg><strong>Añadir fotos</strong><small>Desde tu galería</small><input aria-label="Añadir fotos desde galería" id="photo" type="file" accept="image/*" multiple></label><label class="upload"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg><strong>Tomar foto</strong><small>Usa la cámara</small><input aria-label="Tomar otra foto" id="camera" type="file" accept="image/*" capture="environment"></label></div><p class="hint">¿Factura larga? Añade las partes en orden y repite 2–3 líneas entre fotos. Hasta 12 imágenes. También puedes continuar sin escanear e introducir los productos manualmente.</p><div class="photo-meta"><p id="photoCount" aria-live="polite">0 fotos</p><button id="clearPhotos" disabled>Quitar todas</button></div><p class="hint" id="cropHint">El recorte es opcional. Úsalo si la foto tiene mucho fondo. Conserva todos los productos, impuestos y el total dentro del recorte.</p><div id="photoList"></div><dialog id="cropDialog" class="crop-dialog" aria-labelledby="cropTitle"><div class="crop-head"><h2 id="cropTitle">Recortar foto</h2><button type="button" id="cropClose" aria-label="Cancelar recorte">×</button></div><p class="hint">Arrastra las esquinas o el área seleccionada. También puedes ajustar los cuatro bordes.</p><div id="cropStage" class="crop-stage"><canvas id="cropCanvas" aria-label="Vista previa de la fotografía"></canvas><div id="cropRect" class="crop-rect" aria-hidden="true"><span data-corner="nw"></span><span data-corner="ne"></span><span data-corner="sw"></span><span data-corner="se"></span></div></div><div class="crop-sliders"><label>Izquierda <input id="cropLeft" type="range" min="0" max="95" step="0.1" value="0"></label><label>Derecha <input id="cropRight" type="range" min="0" max="95" step="0.1" value="0"></label><label>Arriba <input id="cropTop" type="range" min="0" max="95" step="0.1" value="0"></label><label>Abajo <input id="cropBottom" type="range" min="0" max="95" step="0.1" value="0"></label></div><p id="cropStatus" role="status"></p><div class="crop-actions"><button type="button" id="cropReset">Restablecer</button><button type="button" id="cropCancel">Cancelar</button><button type="button" id="cropApply" class="primary">Aplicar recorte</button></div></dialog><details class="draft-control"><summary>Recuperación de la cuenta</summary><label class="draft-check"><input id="draftOptIn" type="checkbox"> Guardar borrador en este dispositivo</label><p><small>Solo nombres, productos, importes y asignaciones. No se guardan fotos ni texto OCR. Desactiva para borrar el borrador guardado.</small></p><button type="button" id="restoreDraft" hidden>Recuperar borrador</button><button type="button" id="deleteDraft" hidden>Borrar borrador</button><p id="draftStatus" role="status"></p></details><button id="scan" class="primary" disabled>Escanear fotos</button><button id="cancelScan" type="button" hidden>Cancelar escaneo</button><details id="mergeAudit" hidden><summary>Revisar unión de las fotos</summary><div id="mergeNotes"></div><button id="restoreRaw" type="button">Restaurar texto sin eliminar coincidencias</button><p><small>Después de restaurar o editar el texto, pulsa Interpretar texto.</small></p></details><details class="note-box"><summary>Privacidad y modo sin conexión</summary><p>OCR local en el navegador con Tesseract.js. El motor externo gratuito y sus idiomas pueden requerir internet y tu permiso. El código de la app no sube las fotos. No se ha auditado el código de terceros ni validado el OCR completo. Sin internet puedes pegar texto de Live Text o introducir los datos manualmente.</p></details><progress id="progress" max="1" value="0" hidden></progress><p id="scanStatus" role="status"></p><details id="rawDetails"><summary>Introducir o revisar texto de la factura</summary><textarea id="raw" placeholder="Ej. Arepa 18.00&#10;Subtotal 18.00&#10;Tax 1.26&#10;Total 19.26"></textarea><div class="row"><button id="parse" class="primary">Interpretar texto</button><button id="example">Cargar ejemplo</button></div></details><div id="formatDecision" class="ocr-validation" role="region" aria-labelledby="formatDecisionTitle" hidden></div><p id="parseStatus" role="status"></p></section>
+<section class="panel" data-ui-step="1" aria-labelledby="uiHeading1"><div class="panel-heading"><span class="panel-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div><span class="eyebrow">Paso 1</span><h2 id="uiHeading1" tabindex="-1">Importar factura</h2><p>Fotografía el recibo o pega el texto.</p></div></div><div class="upload-grid"><label class="upload"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 16-5-5L5 21"/></svg><strong>Añadir fotos</strong><small>Desde tu galería</small><input aria-label="Añadir fotos desde galería" id="photo" type="file" accept="image/*" multiple></label><label class="upload"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h4l2-3h4l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg><strong>Tomar foto</strong><small>Usa la cámara</small><input aria-label="Tomar otra foto" id="camera" type="file" accept="image/*" capture="environment"></label></div><p class="hint">¿Factura larga? Añade las partes en orden y repite 2–3 líneas entre fotos. Hasta 12 imágenes. También puedes continuar sin escanear e introducir los productos manualmente.</p><div class="photo-meta"><p id="photoCount" aria-live="polite">0 fotos</p><button id="clearPhotos" disabled>Quitar todas</button></div><p class="hint" id="cropHint">El recorte es opcional. Úsalo si la foto tiene mucho fondo. Conserva todos los productos, impuestos y el total dentro del recorte.</p><div id="photoList"></div><dialog id="cropDialog" class="crop-dialog" aria-labelledby="cropTitle"><div class="crop-head"><h2 id="cropTitle">Recortar foto</h2><button type="button" id="cropClose" aria-label="Cancelar recorte">×</button></div><p class="hint">Arrastra las esquinas o el área seleccionada. También puedes ajustar los cuatro bordes.</p><div id="cropStage" class="crop-stage"><canvas id="cropCanvas" aria-label="Vista previa de la fotografía"></canvas><div id="cropRect" class="crop-rect" aria-hidden="true"><span data-corner="nw"></span><span data-corner="ne"></span><span data-corner="sw"></span><span data-corner="se"></span></div></div><div class="crop-sliders"><label>Izquierda <input id="cropLeft" type="range" min="0" max="95" step="0.1" value="0"></label><label>Derecha <input id="cropRight" type="range" min="0" max="95" step="0.1" value="0"></label><label>Arriba <input id="cropTop" type="range" min="0" max="95" step="0.1" value="0"></label><label>Abajo <input id="cropBottom" type="range" min="0" max="95" step="0.1" value="0"></label></div><p id="cropStatus" role="status"></p><div class="crop-actions"><button type="button" id="cropReset">Restablecer</button><button type="button" id="cropCancel">Cancelar</button><button type="button" id="cropApply" class="primary">Aplicar recorte</button></div></dialog><details class="draft-control"><summary>Recuperación de la cuenta</summary><label class="draft-check"><input id="draftOptIn" type="checkbox"> Guardar borrador en este dispositivo</label><p><small>Solo nombres, productos, importes y asignaciones. No se guardan fotos ni texto OCR. Desactiva para borrar el borrador guardado.</small></p><button type="button" id="restoreDraft" hidden>Recuperar borrador</button><button type="button" id="deleteDraft" hidden>Borrar borrador</button><p id="draftStatus" role="status"></p></details><button id="scan" class="primary" disabled>Escanear fotos</button><button id="prepareOCR" type="button">Preparar OCR sin conexión</button><button id="cancelScan" type="button" hidden>Cancelar escaneo</button><p id="ocrDownloadProgress" class="hint" aria-live="polite" hidden></p><details id="mergeAudit" hidden><summary>Revisar unión de las fotos</summary><div id="mergeNotes"></div><button id="restoreRaw" type="button">Restaurar texto sin eliminar coincidencias</button><p><small>Después de restaurar o editar el texto, pulsa Interpretar texto.</small></p></details><details class="note-box"><summary>Privacidad y modo sin conexión</summary><p>OCR local en el navegador. Motor e idiomas alojados con la app y verificados por SHA-256 antes de usarlos. La primera descarga requiere internet; usa Preparar OCR sin conexión para guardarlos en este dispositivo. El código de la app no sube fotos. El navegador puede borrar la caché. Siempre puedes introducir los datos manualmente.</p></details><progress id="progress" max="1" value="0" hidden></progress><p id="scanStatus" role="status"></p><details id="rawDetails"><summary>Introducir o revisar texto de la factura</summary><textarea id="raw" placeholder="Ej. Arepa 18.00&#10;Subtotal 18.00&#10;Tax 1.26&#10;Total 19.26"></textarea><div class="row"><button id="parse" class="primary">Interpretar texto</button><button id="example">Cargar ejemplo</button></div></details><div id="formatDecision" class="ocr-validation" role="region" aria-labelledby="formatDecisionTitle" hidden></div><p id="parseStatus" role="status"></p></section>
 <section class="panel" data-ui-step="2" aria-labelledby="uiHeading2"><div class="panel-heading"><span class="panel-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75"/><circle cx="9" cy="7" r="4"/></svg></span><div><span class="eyebrow">Paso 2</span><h2 id="uiHeading2" tabindex="-1">¿Quiénes comieron?</h2><p>Añade a todas las personas de la cuenta.</p></div></div><div id="people"></div><p id="nameWarning" class="bad" role="status" hidden></p><button id="addPerson">+ Añadir persona</button><p><small>Si un plato fue compartido, selecciona a todas las personas que lo consumieron.</small></p></section>
 <section class="panel" data-ui-step="3" aria-labelledby="uiHeading3"><div class="panel-heading"><span class="panel-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h12M9 12h12M9 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg></span><div><span class="eyebrow">Paso 3</span><h2 id="uiHeading3" tabindex="-1">Productos y asignación</h2><p>Selecciona quién consumió cada unidad.</p></div></div><div class="live-card" id="liveConsumption"><div class="live-head"><strong>Consumo en tiempo real</strong><small id="assignmentCount" aria-live="polite"></small></div><div class="live-track" aria-hidden="true"><span id="assignmentProgress"></span></div><p class="hint">Antes de impuestos, propina y cargos.</p><div id="liveRows"></div><div class="live-pending" id="unassignedRow" data-state="unknown"><span>Sin asignar</span><strong id="unassignedAmount">—</strong></div></div><div id="ocrMissingTotals" class="ocr-validation" aria-live="polite" hidden></div><div id="ocrValidation" class="ocr-validation" aria-live="polite" hidden></div><div id="items"></div><button id="addItem">+ Añadir producto</button><p><small>Introduce el importe total de cada línea. Las cantidades detectadas al importar se separan automáticamente. Para una línea añadida manualmente, usa «Dividir unidades». Los importes pueden editarse.</small></p></section>
 <section class="panel" data-ui-step="4" aria-labelledby="uiHeading4"><div class="panel-heading"><span class="panel-icon"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg></span><div><span class="eyebrow">Paso 4</span><h2 id="uiHeading4" tabindex="-1">Impuestos y cargos</h2><p>Revisa impuestos, propina y otros cargos.</p></div></div><div class="charge-grid"><div class="charge-field"><div class="charge-heading"><label for="tax">Impuestos</label><div class="charge-switch" role="group" aria-label="Unidad de impuestos"><button type="button" id="taxFixed" aria-pressed="true" aria-label="Impuestos en dólares">$</button><button type="button" id="taxPercent" aria-pressed="false" aria-label="Impuestos en porcentaje">%</button></div></div><input type="hidden" id="taxInputMode" value="fixed"><div class="charge-value"><span id="taxSymbol" aria-hidden="true">$</span><input id="tax" inputmode="decimal" value="0.00" aria-describedby="taxHint taxNotice"></div><small id="taxHint" class="charge-hint" aria-live="polite"></small><small id="taxNotice" class="charge-notice" role="status"></small></div><div class="charge-field"><div class="charge-heading"><label for="tip">Propina cobrada</label><div class="charge-switch" role="group" aria-label="Unidad de propina cobrada"><button type="button" id="tipFixed" aria-pressed="true" aria-label="Propina cobrada en dólares">$</button><button type="button" id="tipPercent" aria-pressed="false" aria-label="Propina cobrada en porcentaje">%</button></div></div><input type="hidden" id="tipInputMode" value="fixed"><div class="charge-value"><span id="tipSymbol" aria-hidden="true">$</span><input id="tip" inputmode="decimal" value="0.00" aria-describedby="tipHint tipNotice"></div><small id="tipHint" class="charge-hint" aria-live="polite"></small><small id="tipNotice" class="charge-notice" role="status"></small></div></div><p class="hint">Los porcentajes se aplican al subtotal de los productos, antes de impuestos y otros cargos.</p><label>Repartir propina<select id="tipMode"><option value="equal">Por igual</option><option value="proportional">Según consumo</option></select></label><label>¿Hay otros cargos o descuentos?<select id="hasFees"><option value="no">No</option><option value="yes">Sí</option></select></label><div id="feeArea" hidden><div id="fees"></div><button id="addFee">+ Añadir cargo / descuento</button><p><small>Porcentajes sobre el subtotal de productos. Un descuento se introduce con signo negativo.</small></p></div></section>
@@ -95,6 +95,7 @@ Object.assign(I18N_DICT,{'Posible cantidad en subtotal o total: la coincidencia 
 Object.assign(I18N_DICT,{"Cancelar escaneo":"Cancel scan","Escaneo cancelado.":"Scan cancelled.","Escaneo cancelado. No se modificó la cuenta.":"Scan cancelled. The bill was not changed.","Se agotó el tiempo de espera del OCR.":"OCR timed out.","No se pudo verificar o descargar el motor OCR.":"Could not verify or download the OCR engine.","El navegador no permite verificar la integridad del OCR.":"This browser cannot verify OCR integrity.","No se pudo controlar la inicialización del OCR.":"Could not control OCR initialization."});
 Object.assign(I18N_DICT,{'Importe de producto inválido.':'Invalid item amount.','No se pudo equilibrar el redondeo de productos.':'Could not balance item rounding.'});
 Object.assign(I18N_DICT,{"El recibo admite dos interpretaciones":"The receipt has two possible interpretations","Comprueba el recibo original y elige una lectura. La coincidencia matemática no demuestra cuál es correcta.":"Check the original receipt and choose an interpretation. Matching arithmetic does not prove which one is correct.","El texto cambió. Vuelve a interpretar antes de elegir.":"The text changed. Parse it again before choosing.","Leer como miles":"Read as thousands","Leer como cantidades":"Read as quantities"," unidades":" units","Cancelar importación":"Cancel import","Importación cancelada. Se conservó la cuenta anterior.":"Import cancelled. The previous bill was preserved.","Elige la interpretación de los importes en el paso 1.":"Choose the amount interpretation in step 1."});
+Object.assign(I18N_DICT,{"Preparar OCR sin conexión":"Prepare offline OCR","OCR local en el navegador. Motor e idiomas alojados con la app y verificados por SHA-256 antes de usarlos. La primera descarga requiere internet; usa Preparar OCR sin conexión para guardarlos en este dispositivo. El código de la app no sube fotos. El navegador puede borrar la caché. Siempre puedes introducir los datos manualmente.":"Local OCR in your browser. The app hosts its engine and language files and verifies SHA-256 before use. The first download requires internet; use Prepare offline OCR to save them on this device. The app code does not upload photos. Your browser may clear its cache. You can always enter items manually.","¿Permites preparar el motor OCR gratuito? Si faltan archivos se descargan desde Cuenta Justa. El reconocimiento ocurre en este dispositivo y no se suben fotos.":"Allow preparation of the free OCR engine? Missing files are downloaded from Cuenta Justa. Recognition takes place on this device; photos are not uploaded.","Motor OCR: ":"OCR engine: ","Descargando y verificando OCR…":"Downloading and verifying OCR…","No se pudo verificar el motor OCR.":"Could not verify the OCR engine.","No se pudo descargar el motor OCR.":"Could not download the OCR engine.","Descarga del OCR detenida: no se recibieron datos.":"OCR download stalled: no data received.","No se pudo inicializar el motor OCR.":"Could not initialize the OCR engine.","OCR preparado sin conexión. El navegador puede borrar la caché.":"OCR ready for offline use. Your browser may clear its cache.","Motor guardado. Abre la app de nuevo con internet antes de usarla sin conexión.":"Engine saved. Reopen the app online before using it offline.","Motor verificado, pero no se pudo guardar para uso sin conexión.":"Engine verified, but could not be saved for offline use.","Preparación cancelada. No se modificó la cuenta.":"Preparation cancelled. The bill was not changed.","Calculadora preparada sin conexión. Prepara el OCR para escanear offline.":"Calculator ready for offline use. Prepare OCR to scan offline."});
 let appLanguage='es';
 try{if(localStorage.getItem('cuenta-justa-language')==='en')appLanguage='en';}catch{}
 function T(es){return appLanguage==='en'?(I18N_DICT[es]??es):es;}
@@ -1188,7 +1189,7 @@ function initCrop(){
 }
 function setPhotoInputs(){
  $('photo').disabled=busy;$('camera').disabled=busy;
- $('scan').disabled=busy||!photos.length;$('cancelScan').hidden=!busy;$('cancelScan').disabled=!busy;
+ $('scan').disabled=busy||!photos.length;$('prepareOCR').disabled=busy;$('cancelScan').hidden=!busy;$('cancelScan').disabled=!busy;
  $('clearPhotos').disabled=busy||!photos.length;
  $('photoCount').textContent=photos.length+T(' foto(s) de la misma factura');
  $('scan').textContent=photos.length===1?T('Escanear foto'):T('Escanear ')+photos.length+T(' fotos');
@@ -1223,12 +1224,177 @@ $('photo').onchange=appendPhotos;$('camera').onchange=appendPhotos;
 $('clearPhotos').onclick=()=>{if(busy)return;photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];drawPhotos();setMessage('scanStatus','Fotos quitadas. Los datos de la cuenta no se han borrado.')};
 $('restoreRaw').onclick=()=>{if(!mergeOriginal)return;$('raw').value=mergeOriginal;$('rawDetails').open=true;setMessage('scanStatus','Texto original restaurado. Revisa las coincidencias y pulsa Interpretar texto.');};
 drawPhotos();
-const OCR_CDN='https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/6.0.1/';
-const OCR_SCRIPT_INTEGRITY='sha256-EP/3hIQGd1nEMCigKnLXbQuQ6xcwK7I7WKnsVBC8kos=';
-const OCR_WORKER_INTEGRITY='sha256-OGRVmQQyOcDrbbCKZQSpLc3CkiAFNfPpM5zXfERDuEI=';
-const OCR_CORE='https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0/';
-const OCR_LIMITS=Object.freeze({script:20000,workerDownload:30000,initialize:90000,prepare:30000,parameters:15000,recognize:60000,batch:600000});
-let activeScan=null,ocrBootstrapVerified=false;
+const OCR_ASSETS={
+ "tesseract.min.js": {
+  "bytes": 62961,
+  "integrity": "sha256-EP/3hIQGd1nEMCigKnLXbQuQ6xcwK7I7WKnsVBC8kos=",
+  "parts": [
+   "tesseract.min.js"
+  ]
+ },
+ "worker.min.js": {
+  "bytes": 111162,
+  "integrity": "sha256-OGRVmQQyOcDrbbCKZQSpLc3CkiAFNfPpM5zXfERDuEI=",
+  "parts": [
+   "worker.min.js"
+  ]
+ },
+ "tesseract-core-simd-lstm.wasm.js": {
+  "bytes": 3954569,
+  "integrity": "sha256-nXxD+yBtyfSEdSKLRr81+Ij6nmJZ2i5n1adcdwSfLcc=",
+  "parts": [
+   "tesseract-core-simd-lstm.wasm.js.part-00",
+   "tesseract-core-simd-lstm.wasm.js.part-01",
+   "tesseract-core-simd-lstm.wasm.js.part-02",
+   "tesseract-core-simd-lstm.wasm.js.part-03",
+   "tesseract-core-simd-lstm.wasm.js.part-04",
+   "tesseract-core-simd-lstm.wasm.js.part-05",
+   "tesseract-core-simd-lstm.wasm.js.part-06",
+   "tesseract-core-simd-lstm.wasm.js.part-07",
+   "tesseract-core-simd-lstm.wasm.js.part-08",
+   "tesseract-core-simd-lstm.wasm.js.part-09"
+  ]
+ },
+ "tesseract-core-lstm.wasm.js": {
+  "bytes": 3954181,
+  "integrity": "sha256-d1o1328q4QDgJglEPmvVyvzQeYPdYXVFTKSkMqdzBoc=",
+  "parts": [
+   "tesseract-core-lstm.wasm.js.part-00",
+   "tesseract-core-lstm.wasm.js.part-01",
+   "tesseract-core-lstm.wasm.js.part-02",
+   "tesseract-core-lstm.wasm.js.part-03",
+   "tesseract-core-lstm.wasm.js.part-04"
+  ]
+ },
+ "eng.traineddata.gz": {
+  "bytes": 2952873,
+  "integrity": "sha256-RbTLNGckrBd08cNvQvGCuIe82yjr5j5v/5CsQfP8/5E=",
+  "parts": [
+   "eng.traineddata.gz.part-00",
+   "eng.traineddata.gz.part-01",
+   "eng.traineddata.gz.part-02",
+   "eng.traineddata.gz.part-03"
+  ]
+ },
+ "spa.traineddata.gz": {
+  "bytes": 2100190,
+  "integrity": "sha256-QL5S+XtdTrdGAHPcH5TNVGsnFQMzwL+FTtfnEy22vOs=",
+  "parts": [
+   "spa.traineddata.gz.part-00",
+   "spa.traineddata.gz.part-01",
+   "spa.traineddata.gz.part-02"
+  ]
+ }
+};
+const OCR_VERSION='6.0.1-core6.0.0-lang1.0.0';
+const OCR_SCRIPT_INTEGRITY=OCR_ASSETS['tesseract.min.js'].integrity;
+const OCR_LIMITS=Object.freeze({script:30000,idleDownload:30000,initialize:90000,prepare:30000,parameters:15000,recognize:60000,batch:600000});
+let activeScan=null,ocrBootstrapVerified=false,ocrConsent=false;
+function ocrRoot(){return new URL('./',document.baseURI).href;}
+function ocrAssetURL(name){return new URL('vendor/ocr/'+name,ocrRoot()).href;}
+function ocrCacheName(){return 'cuenta-justa-ocr:'+ocrRoot()+':'+OCR_VERSION;}
+function selectedOCRCore(){
+ try{if(WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])))return 'tesseract-core-simd-lstm.wasm.js';}catch{}
+ return 'tesseract-core-lstm.wasm.js';
+}
+function verifyOCRAbort(signal){if(signal.aborted)throw Error('Escaneo cancelado.');}
+async function verifyOCRBytes(bytes,spec){
+ if(!globalThis.crypto?.subtle)throw Error('El navegador no permite verificar la integridad del OCR.');
+ if(bytes.byteLength!==spec.bytes)throw Error('No se pudo verificar el motor OCR.');
+ const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+ if('sha256-'+btoa(String.fromCharCode(...digest))!==spec.integrity)throw Error('No se pudo verificar el motor OCR.');
+ return bytes;
+}
+// A slow active transfer may finish. Only a stalled transfer times out.
+async function streamOCRPart(url,signal,receive,idle=OCR_LIMITS.idleDownload){
+ const local=new AbortController();let timer,stalled=false,reader=null;
+ const abort=()=>local.abort();
+ const reset=()=>{clearTimeout(timer);timer=setTimeout(()=>{stalled=true;local.abort();},idle);};
+ verifyOCRAbort(signal);signal.addEventListener('abort',abort,{once:true});reset();
+ try{
+  const response=await fetch(url,{credentials:'same-origin',redirect:'error',cache:'no-cache',signal:local.signal});
+  if(!response.ok||response.redirected)throw Error('No se pudo descargar el motor OCR.');
+  if(response.body?.getReader){
+   reader=response.body.getReader();
+   for(;;){const {done,value}=await reader.read();if(done)break;if(value?.byteLength){reset();receive(value);}}
+  }else{const bytes=new Uint8Array(await response.arrayBuffer());receive(bytes);}
+  verifyOCRAbort(signal);
+ }catch(e){
+  if(signal.aborted)throw Error('Escaneo cancelado.');
+  if(stalled)throw Error('Descarga del OCR detenida: no se recibieron datos.');
+  if(e?.message==='No se pudo verificar el motor OCR.')throw e;
+  throw Error('No se pudo descargar el motor OCR.');
+ }finally{
+  clearTimeout(timer);signal.removeEventListener('abort',abort);
+  if(reader){try{reader.releaseLock();}catch{}}
+  local.abort();
+ }
+}
+function showOCRBytes(run,force=false){
+ if(activeScan!==run||run.controller.signal.aborted)return;
+ const now=Date.now();if(!force&&now-(run.lastProgress||0)<250)return;run.lastProgress=now;
+ $('progress').value=run.totalBytes?Math.min(1,run.loadedBytes/run.totalBytes):0;
+ $('ocrDownloadProgress').hidden=false;
+ $('ocrDownloadProgress').textContent=T('Motor OCR: ')+(run.loadedBytes/1000000).toFixed(2)+' / '+(run.totalBytes/1000000).toFixed(2)+' MB · '+Math.floor(run.loadedBytes/run.totalBytes*100)+'%';
+}
+async function verifiedOCRAsset(name,cache,run){
+ const spec=OCR_ASSETS[name],url=ocrAssetURL(name),signal=run.controller.signal;
+ verifyOCRAbort(signal);
+ let cached=null;if(cache){try{cached=await cache.match(url);}catch{run.cached=false;}}
+ if(cached){
+  try{
+   const bytes=await verifyOCRBytes(new Uint8Array(await cached.arrayBuffer()),spec);verifyOCRAbort(signal);
+   run.loadedBytes+=bytes.byteLength;showOCRBytes(run,true);return bytes;
+  }catch(e){try{await cache.delete(url);}catch{}throw e;}
+ }
+ const bytes=new Uint8Array(spec.bytes);let offset=0;
+ for(const part of spec.parts){
+  await streamOCRPart(ocrAssetURL(part),signal,chunk=>{
+   if(offset+chunk.byteLength>spec.bytes)throw Error('No se pudo verificar el motor OCR.');
+   bytes.set(chunk,offset);offset+=chunk.byteLength;run.loadedBytes+=chunk.byteLength;showOCRBytes(run);
+  });
+ }
+ if(offset!==spec.bytes)throw Error('No se pudo verificar el motor OCR.');
+ await verifyOCRBytes(bytes,spec);verifyOCRAbort(signal);
+ if(cache){try{await cache.put(url,new Response(bytes,{headers:{'Content-Type':name.endsWith('.js')?'text/javascript':'application/octet-stream'}}));}catch{run.cached=false;}}
+ showOCRBytes(run,true);return bytes;
+}
+async function downloadOCRAssets(run){
+ const core=selectedOCRCore(),names=['tesseract.min.js','worker.min.js',core,'eng.traineddata.gz','spa.traineddata.gz'];
+ run.totalBytes=names.reduce((sum,name)=>sum+OCR_ASSETS[name].bytes,0);run.loadedBytes=0;
+ let cache=null;try{if(globalThis.caches)cache=await caches.open(ocrCacheName());}catch{}
+ run.cached=!!cache;showOCRBytes(run,true);
+ const assets={};for(const name of names){const bytes=await verifiedOCRAsset(name,cache,run);if(name!=='tesseract.min.js')assets[name]=bytes;}
+ return {core,assets};
+}
+// Classic Blob worker starts with verified upstream core plus this prelude.
+// Models are transferred from already verified page buffers. No network fetch.
+function ocrWorkerPrelude(languageURLs){
+ const models=new Map();
+ self.addEventListener('message',function(event){
+  if(event.data?.__cjVerifiedLanguages!==true)return;
+  event.stopImmediatePropagation();
+  models.set(languageURLs[0],event.data.eng);
+  models.set(languageURLs[1],event.data.spa);
+ },true);
+ self.fetch=async function(input){
+  const url=typeof input==='string'?input:input?.url||String(input);
+  if(models.has(url))return new Response(models.get(url),{headers:{'Content-Type':'application/octet-stream'}});
+  const prefix='data:application/octet-stream;base64,';
+  if(url.startsWith(prefix)){
+   const raw=atob(url.slice(prefix.length)),bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   return new Response(bytes,{headers:{'Content-Type':'application/wasm'}});
+  }
+  throw Error('Unexpected OCR resource.');
+ };
+}
+function verifiedWorkerURL(run,bundle){
+ const a=bundle.assets,urls=[ocrAssetURL('eng.traineddata.gz'),ocrAssetURL('spa.traineddata.gz')];
+ run.langBuffers={eng:a['eng.traineddata.gz'].buffer,spa:a['spa.traineddata.gz'].buffer};
+ const prelude='('+ocrWorkerPrelude.toString()+')('+JSON.stringify(urls)+');\n';
+ return URL.createObjectURL(new Blob([prelude,a[bundle.core],'\n;\n',a['worker.min.js'],'\n'],{type:'text/javascript'}));
+}
 // Race each asynchronous stage against cancellation and its own deadline.
 // Late results are disposed instead of touching the current scan.
 function waitOCR(promise,signal,ms,dispose=()=>{},schedule=setTimeout,unschedule=clearTimeout){
@@ -1243,7 +1409,7 @@ function waitOCR(promise,signal,ms,dispose=()=>{},schedule=setTimeout,unschedule
 function loadOCR(signal){
  if(ocrBootstrapVerified&&window.Tesseract?.createWorker)return Promise.resolve();
  return new Promise((resolve,reject)=>{
-  const script=document.createElement('script');script.src=OCR_CDN+'tesseract.min.js';script.integrity=OCR_SCRIPT_INTEGRITY;script.crossOrigin='anonymous';
+  const script=document.createElement('script');script.src=ocrAssetURL('tesseract.min.js');script.integrity=OCR_SCRIPT_INTEGRITY;script.crossOrigin='anonymous';
   const cleanup=()=>{signal.removeEventListener('abort',abort);script.onload=script.onerror=null;};
   const abort=()=>{cleanup();script.remove();reject(Error('Escaneo cancelado.'));};
   if(signal.aborted){abort();return;}
@@ -1253,15 +1419,6 @@ function loadOCR(signal){
   document.head.append(script);
  });
 }
-async function verifiedWorkerURL(signal){
- const response=await fetch(OCR_CDN+'worker.min.js',{integrity:OCR_WORKER_INTEGRITY,credentials:'omit',mode:'cors',signal});
- if(!response.ok)throw Error('No se pudo verificar o descargar el motor OCR.');
- const bytes=await response.arrayBuffer();
- if(!globalThis.crypto?.subtle)throw Error('El navegador no permite verificar la integridad del OCR.');
- const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
- if('sha256-'+btoa(String.fromCharCode(...digest))!==OCR_WORKER_INTEGRITY)throw Error('No se pudo verificar o descargar el motor OCR.');
- return URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
-}
 function startTrackedOCR(run,options){
  // Tesseract 6.0.1 constructs the native Worker synchronously, before
  // awaiting initialization. Capture only this verified worker so even
@@ -1269,7 +1426,7 @@ function startTrackedOCR(run,options){
  const NativeWorker=window.Worker;
  const TrackedWorker=new Proxy(NativeWorker,{construct(target,args){
   const worker=Reflect.construct(target,args);
-  if(String(args[0])===options.workerPath)run.nativeWorker=worker;
+  if(String(args[0])===options.workerPath){run.nativeWorker=worker;if(run.langBuffers){const {eng,spa}=run.langBuffers;worker.postMessage({__cjVerifiedLanguages:true,eng,spa},[eng,spa]);run.langBuffers=null;}}
   return worker;
  }});
  window.Worker=TrackedWorker;
@@ -1280,7 +1437,7 @@ function startTrackedOCR(run,options){
  return pending;
 }
 function stopOCR(run){
- run.controller.abort();
+ run.controller.abort();run.langBuffers=null;
  if(run.worker){try{Promise.resolve(run.worker.terminate()).catch(()=>{});}catch{}}
  if(run.nativeWorker){try{run.nativeWorker.terminate();}catch{}run.nativeWorker=null;}
  if(run.workerURL){URL.revokeObjectURL(run.workerURL);run.workerURL=null;}
@@ -1295,24 +1452,47 @@ async function prepare(file,rotation=0,crop=null){
 }
 
 $('cancelScan').onclick=cancelOCR;
+function consentOCR(){
+ if(ocrConsent)return true;
+ ocrConsent=confirm(T('¿Permites preparar el motor OCR gratuito? Si faltan archivos se descargan desde Cuenta Justa. El reconocimiento ocurre en este dispositivo y no se suben fotos.'));
+ return ocrConsent;
+}
+$('prepareOCR').onclick=async()=>{
+ if(busy||cropSession||!consentOCR())return;
+ const run={controller:new AbortController(),worker:null,nativeWorker:null,workerURL:null,cancelled:false};activeScan=run;
+ busy=true;drawPhotos();$('progress').hidden=false;$('progress').value=0;
+ setMessage('scanStatus','Descargando y verificando OCR…');
+ try{
+  await downloadOCRAssets(run);verifyOCRAbort(run.controller.signal);
+  if(run.cached&&navigator.serviceWorker?.controller)setMessage('scanStatus','OCR preparado sin conexión. El navegador puede borrar la caché.');
+  else if(run.cached)setMessage('scanStatus','Motor guardado. Abre la app de nuevo con internet antes de usarla sin conexión.');
+  else setMessage('scanStatus','Motor verificado, pero no se pudo guardar para uso sin conexión.');
+ }catch(e){setMessage('scanStatus',run.cancelled?'Preparación cancelada. No se modificó la cuenta.':e.message||'No se pudo descargar el motor OCR.');}
+ finally{stopOCR(run);if(activeScan===run)activeScan=null;busy=false;drawPhotos();$('progress').hidden=true;}
+};
 $('scan').onclick=async()=>{
  if(!photos.length||busy||cropSession)return;
- if(!ocrBootstrapVerified&&!confirm(T('¿Permites descargar el motor OCR gratuito y sus idiomas desde internet? El reconocimiento se ejecuta en tu navegador. La aplicación no incluye una subida de las fotos.')))return;
+ if(!consentOCR())return;
  busy=true;drawPhotos();$('progress').hidden=false;$('progress').value=0;$('mergeAudit').hidden=true;
  setMessage('scanStatus','Preparando OCR…');
  let worker,completed=[],confidence=[],current=0;
  const run={controller:new AbortController(),worker:null,nativeWorker:null,workerURL:null,cancelled:false};activeScan=run;
- const signal=run.controller.signal,deadline=Date.now()+OCR_LIMITS.batch;
+ const signal=run.controller.signal;let deadline=Infinity;
  const stage=(promise,limit,dispose)=>waitOCR(promise,signal,Math.max(1,Math.min(limit,deadline-Date.now())),dispose);
  const batch=photos.slice();
  try{
+  setMessage('scanStatus','Descargando y verificando OCR…');
+  let bundle=await downloadOCRAssets(run);verifyOCRAbort(signal);
+  deadline=Date.now()+OCR_LIMITS.batch;
   await stage(loadOCR(signal),OCR_LIMITS.script);
-  run.workerURL=await stage(verifiedWorkerURL(signal),OCR_LIMITS.workerDownload,url=>URL.revokeObjectURL(url));
-  worker=await stage(startTrackedOCR(run,{workerPath:run.workerURL,workerBlobURL:false,corePath:OCR_CORE,logger:m=>{
+  run.workerURL=verifiedWorkerURL(run,bundle);bundle=null;
+  $('ocrDownloadProgress').hidden=true;$('progress').value=0;
+  let failWorker;const workerError=new Promise((_,reject)=>{failWorker=reject;});
+  worker=await stage(Promise.race([startTrackedOCR(run,{workerPath:run.workerURL,workerBlobURL:false,corePath:ocrAssetURL(selectedOCRCore()),langPath:ocrAssetURL(''),cacheMethod:'none',logger:m=>{
    if(activeScan!==run||signal.aborted)return;
    if(m.status==='recognizing text'&&typeof m.progress==='number')$('progress').value=(current+m.progress)/batch.length;
    setMessage('scanStatus','Foto '+(current+1)+' de '+batch.length+' · '+(m.status==='recognizing text'?'reconociendo texto':'preparando OCR')+'…');
-  },errorHandler:()=>{}}),OCR_LIMITS.initialize,w=>w.terminate());run.worker=worker;
+  },errorHandler:()=>failWorker(Error('No se pudo inicializar el motor OCR.'))}),workerError]),OCR_LIMITS.initialize,w=>w.terminate());run.worker=worker;
   await stage(worker.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}),OCR_LIMITS.parameters);
   for(current=0;current<batch.length;current++){
    setMessage('scanStatus','Procesando foto '+(current+1)+' de '+batch.length+'…');
@@ -1340,7 +1520,7 @@ $('scan').onclick=async()=>{
   }else{importText();}
  }catch(e){
   if(run.cancelled){setMessage('scanStatus','Escaneo cancelado. No se modificó la cuenta.');}
-  else{setMessage('scanStatus','No se completó el escaneo de las '+batch.length+' fotos: ' +M(e.message||String(e))+'. No se importó una cuenta incompleta. Reintenta o usa Live Text.');
+  else{setMessage('scanStatus','No se completó el escaneo de las '+batch.length+' fotos: ' +M(e.message||String(e)).replace(/[.]+$/,'')+'. No se importó una cuenta incompleta. Reintenta o usa Live Text.');
   if(completed.length){
    $('raw').value=mergeReceiptPages(completed).text;$('rawDetails').open=true;
    appendMessage('scanStatus',' Se conserva el texto parcial para revisión.');
@@ -1356,7 +1536,7 @@ document.addEventListener('cuenta-language-change',()=>{drawPeople();drawItems()
 (function(){
  const status=document.getElementById('pwaStatus');
  if(!('serviceWorker' in navigator)||!window.isSecureContext){setMessage(status,'Modo web: la instalación y caché requieren HTTPS o localhost.');return;}
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{setMessage(status,'Calculadora preparada sin conexión. El OCR puede necesitar internet.');}).catch(()=>{setMessage(status,'No se pudo preparar el modo sin conexión. Puedes seguir utilizando la calculadora en línea.');});
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{setMessage(status,'Calculadora preparada sin conexión. Prepara el OCR para escanear offline.');}).catch(()=>{setMessage(status,'No se pudo preparar el modo sin conexión. Puedes seguir utilizando la calculadora en línea.');});
 })();
 </script><script>
 (function(){

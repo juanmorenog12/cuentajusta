@@ -1,6 +1,8 @@
 // Only cache public app-shell assets; never store receipt inputs or URL queries.
 const PREFIX='cuenta-justa:'+self.registration.scope+':';
-const CACHE=PREFIX+'v0.17';
+const CACHE=PREFIX+'v0.18';
+const OCR_CACHE='cuenta-justa-ocr:'+self.registration.scope+':6.0.1-core6.0.0-lang1.0.0';
+const OCR_SCRIPT=new URL('vendor/ocr/tesseract.min.js',self.registration.scope).href;
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'].map(p=>new URL(p,self.registration.scope).href);
 function appNavigation(req){
  if(req.method!=='GET'||req.mode!=='navigate')return null;
@@ -11,6 +13,7 @@ self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
 self.addEventListener('fetch',event=>{
  const req=event.request,nav=appNavigation(req);
+ if(req.method==='GET'&&req.url===OCR_SCRIPT){event.respondWith((async()=>{const c=await caches.open(OCR_CACHE);return await c.match(req)||fetch(req);})());return;}
  if(req.method!=='GET'||(!nav&&!ASSETS.includes(req.url)))return;
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE);
