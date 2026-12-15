@@ -1,4 +1,7 @@
 # Historial
+## 0.15.2 beta
+- Tercera auditoría P-01–P-09: importes con espacios ambiguos conciliados con referencias y revisión explícita, productos positivos conservados, descuentos dirigidos a varias personas, descuentos manuales/personales pendientes, subtotales netos, controles accesibles y campos móviles, puntos de relleno y conciliación provisional de cargos incluidos.
+- 1113 comprobaciones en DOM simulado; 313 fuera de los bucles matemáticos. Pendiente validación independiente de navegador y accesibilidad. Los formatos ambiguos no son deducibles de manera universal.
 ## 0.15.1 beta
 - Segunda auditoría N-01–N-10: descuentos individuales pendientes hasta selección explícita; importes pegados y agrupados por espacios; guías de propina; vocabulario financiero ampliado; conservación de líneas con precio unitario dudoso; análisis acotado de espacios; pagos y cantidades dudosas.
 - 1080 comprobaciones en DOM simulado; 280 fuera de los bucles matemáticos. Pendiente verificación independiente y navegador real.
