@@ -1,4 +1,8 @@
 # Historial
+## 0.17 beta
+- H-08: redondeo conjunto exacto de productos compartidos mediante flujo integral. Cada fila conserva su importe; cada persona queda en piso/techo del consumo racional acumulado. El consumo en vivo, el cálculo y el desglose utilizan la misma asignación determinista.
+- T-01: cuando ambas lecturas (miles y cantidad) son matemáticamente posibles, se muestran antes de importar. No se modifica la cuenta ni se habilita copiar/compartir hasta elegir. Una cabecera de cantidad explícita permite usar esa lectura. La selección todavía requiere revisión general. El borrador no guarda texto OCR ni opciones sin elegir.
+- 251 entradas sintéticas de la sexta auditoría incorporadas en tests/fixtures/audit-v016.json, con línea base ejecutada de v0.16. 16 casos requieren selección y no hay diferencias en los valores financieros provisionales. 4183 comprobaciones de regresión en DOM simulado (3000 casos aleatorios nuevos), 25 de OCR/CSP/offline y 251 snapshots de corpus. Falta auditoría real de navegador. Seguridad T-03 y rendimiento T-02 se mantienen para v0.18.
 ## 0.16 beta
 - S-01–S-05: recuperación por subtotal si falla el total, consenso por candidato, aviso de falsa conciliación con cantidades, cabeceras CANT/VALOR, ajustes negativos pendientes y alternativas homogéneas aun por encima de ocho candidatos.
 - H-03: cancelación del OCR, límites de descarga/inicialización/preparación/reconocimiento y límite total, terminación del worker y descarte de resultados tardíos.

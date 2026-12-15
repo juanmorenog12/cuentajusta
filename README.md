@@ -1,4 +1,4 @@
-# Cuenta justa v0.16 beta — GEN-001
+# Cuenta justa v0.17 beta — GEN-001
 
 PWA estática basada en v0.3. Sin servidor de aplicación, pagos, API de pago, cuentas en la aplicación ni analítica propia. No contiene facturas reales. 
 
@@ -41,3 +41,6 @@ Documentación: https://github.com/naptha/tesseract.js ; https://docs.github.com
 
 ## v0.16
 OCR cancelable con límites de espera, SRI del script y worker, CSP, corrección offline con parámetros y mejoras del analizador. El núcleo y los modelos de idioma no tienen aún verificación integral. Ver [SECURITY.md](SECURITY.md). Ejecutar `node tests/regression.cjs` y `node tests/ocr-lifecycle.cjs`; ambas suites son simuladas, no pruebas de navegador.
+
+## v0.17 — Fair Split 2.0
+Ejecutar `node tests/regression.cjs`, `node tests/audit-corpus.cjs` y `node tests/ocr-lifecycle.cjs`. El corpus independiente contiene 251 entradas sintéticas; sus snapshots detectan regresiones, no certifican la interpretación. Las opciones OCR pendientes no se guardan en borradores. No se incorporan recibos reales.
