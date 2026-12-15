@@ -2,6 +2,7 @@
 
 - Add field-level confirmation/correction and original photo excerpts for uncertain OCR readings.
 - Invalidate changed fields and require fresh review after restoring scanned drafts. Preserve independent financial reconciliation and exact-cent allocation.
+- Add mock-DOM Smart Review tests for corrections, missing total, quantity changes, evidence and drafts. Flag initial reconciliation failures and invalidate removed-photo evidence.
 - Add offline app-shell entry and update documentation. Browser audit and calibration remain release gates.
 
 # v0.20 alpha 5 — parser source provenance

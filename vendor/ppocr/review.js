@@ -3,7 +3,7 @@ const BillocateReview=(()=>{
  'use strict';
  const THRESHOLD=.90; // Experimental signal, not a calibrated probability of correctness.
  const baseParse=parseReceipt,baseApply=applyReceipt,baseRender=render,baseDraft=draftSnapshot,baseValid=validDraft;
- const baseRestore=$('restoreDraft').onclick,baseClear=BillocateEvidence.clear;
+ const baseRestore=$('restoreDraft').onclick,baseClear=BillocateEvidence.clear,baseDrawPhotos=drawPhotos;
  const tr=(es,en)=>document.documentElement.lang==='en'?en:es;
  let state=null,scanCandidate=false;
  const markScan=()=>{scanCandidate=true;};
@@ -20,6 +20,7 @@ const BillocateReview=(()=>{
    fees.forEach((fee,i)=>{const key='f'+(++s.next);s.feeKeys.set(fee,key);s.feeTrace.set(key,p.sourceTrace?.fees[i]);});
    for(const [id,k] of [['tax','tax'],['tip','tip'],['printedSub','sub'],['printedTotal','total']])s.refTrace.set(id,p.sourceTrace?.[k]);
   }
+  if(p){try{const c=compute(),sub=$('printedSub').value.trim(),total=$('printedTotal').value.trim();if(!total||c.total!==cents(total)||sub&&c.sub!==cents(sub)&&!matchesNetDiscountSubtotal(c,cents(sub),total))s.force=true;}catch{s.force=true;}}
   return s;
  }
  function amount(fn){try{return fn();}catch{return null;}}
@@ -43,7 +44,9 @@ const BillocateReview=(()=>{
   if(qty===before)return;
   const total=members.reduce((n,it)=>n+cents(it.price),0);
   if(members.some(it=>it.assigned.length)&&!confirm(tr('Cambiar las unidades quitará las asignaciones de este producto. ¿Continuar?','Changing units clears this item’s assignments. Continue?')))throw Error(tr('Cambio cancelado.','Change cancelled.'));
-  const pos=items.indexOf(members[0]),name=state.groups.get(key).name;
+  const names=[...new Set(members.map(it=>it.name.replace(/\s+\(\d+\/\d+\)$/,'')))];
+  if(names.length!==1)throw Error(tr('Los nombres de estas unidades difieren. Corrige las unidades en Productos.','These unit names differ. Edit the units in Items.'));
+  const pos=items.indexOf(members[0]),name=names[0];state.groups.get(key).name=name;
   const replacement=allocate(total,Array(qty).fill(1)).map((v,i)=>({id:nextId++,name:qty===1?name:name+' ('+(i+1)+'/'+qty+')',price:dec(v),qty:1,assigned:[]}));
   const ids=new Set(members.map(it=>it.id));items=items.filter(it=>!ids.has(it.id));items.splice(pos,0,...replacement);
   replacement.forEach(it=>state.itemGroups.set(it.id,key));drawItems();
@@ -56,7 +59,7 @@ const BillocateReview=(()=>{
    if(!members.has(key))members.set(key,[]);members.get(key).push(it);
   }
   for(const [key,group] of members){
-   const g=s.groups.get(key),label=group.length===1?group[0].name:g.name,identity=group.map(it=>[it.id,it.name,it.qty]);
+   const g=s.groups.get(key),label=[...new Set(group.map(it=>it.name.replace(/\s+\(\d+\/\d+\)$/,'')))].join(' / '),identity=group.map(it=>[it.id,it.name,it.qty]);
    const qty=group.reduce((n,it)=>n+it.qty,0),price=amount(()=>group.reduce((n,it)=>n+cents(it.price),0));
    list.push({key:key+'-price',label:label+' · '+tr('Importe de la línea','Line amount'),value:price,kind:'money',trace:g.priceTrace,sig:signature([identity,group.map(it=>it.price)]),set:v=>groupPrice(key,v)});
    list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,sig:signature(identity),set:v=>groupQuantity(key,v)});
@@ -101,10 +104,11 @@ const BillocateReview=(()=>{
  }
  function pendingCount(){return [...(state?.fields.values()||[])].filter(f=>f.status==='pending').length;}
  function confirmed(d,field){
-  if(d.value===null&&!d.optional)return;
+  if(state?.fields.get(d.key)!==field||d.value===null&&!d.optional)return;
   field.status='confirmed';field.editing=false;field.error='';invalidate();
  }
  function correction(d,field){
+  if(state?.fields.get(d.key)!==field)return;
   try{
    d.set(field.draft);
    // A correction can change other fields too. Only the explicitly edited field is confirmed.
@@ -168,7 +172,7 @@ const BillocateReview=(()=>{
   const active=scanCandidate||!!BillocateEvidence.get($('raw').value),bundle=BillocateEvidence.get($('raw').value);
   state=null;baseApply(p);
   if(active){
-   state=makeState(p,bundle);refresh();invalidate();
+   state=makeState(p,bundle);invalidate();
   }
  };
  render=function(){
@@ -183,6 +187,7 @@ const BillocateReview=(()=>{
   baseRender();
   if(pending){
    $('reviewed').disabled=true;$('checks').append(el('p',{class:'bad'},tr('Completa la revisión inteligente antes de confirmar.','Complete Smart Review before confirming.')));
+   $('checks').append(btn(tr('Ir a revisión inteligente','Go to Smart Review'),()=>{document.querySelector?.('.step-button')?.click();$('smartReview').scrollIntoView?.({block:'start'});}));
   }
   show(desc);
  };
@@ -197,9 +202,14 @@ const BillocateReview=(()=>{
   baseClear();
   if(state?.bundle){
    state.bundle=null;
-   for(const f of state.fields.values()){if(f.spans.length){f.spans=[];f.status='pending';f.editing=false;}}
+   for(const f of state.fields.values()){f.spans=[];f.status='pending';f.editing=false;}
    invalidate();
   }
+ };
+ drawPhotos=function(){
+  const bundle=BillocateEvidence.get($('raw').value);
+  if(bundle&&bundle.photos.some(p=>!photos.some(photo=>photo.file===p.file)))BillocateEvidence.clear();
+  return baseDrawPhotos();
  };
  // A manually loaded example is not a scanned receipt. Manual editing of scanned text remains reviewable.
  const example=$('example').onclick;$('example').onclick=()=>{clearScan();BillocateEvidence.clear();example();};

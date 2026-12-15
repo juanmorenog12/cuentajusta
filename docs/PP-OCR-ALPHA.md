@@ -32,3 +32,5 @@ Optional `parseReceipt(text, forced, true)` returns non-enumerable `sourceTrace`
 
 ## Alpha 6 — Smart Review
 Advanced scans and technical fallback imports now require field-level review when evidence is missing or below the experimental 0.90 threshold. Confirm or correct line totals, quantities, tax, tip, charges and printed references. Corrections never change unrelated reference totals. Quantity changes clear assignments for that group only with explicit consent. Changes invalidate affected confirmations; restored drafts require new review without storing photos, confidence maps or confirmations. Financial reconciliation, assignment and original-receipt checks still apply. Browser and mobile validation and blind threshold calibration remain required.
+
+Smart Review also flags all financial fields when the imported references do not reconcile. Removing original photos invalidates evidence; stale controls cannot confirm a different revision. Run `node tests/smart-review.cjs` for mock DOM checks. A fresh browser/mobile audit is still required.
