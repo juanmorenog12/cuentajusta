@@ -1,4 +1,7 @@
 # Historial
+## 0.15 beta
+- Auditoría H-01/H-02/H-05/H-06/H-07: guías de propina acotadas; importes agrupados US/EU sin truncar; protección de nombres numéricos conocidos, avisos de cantidad ambigua y validación de columnas unitarias; etiquetas financieras estrictas, impuestos incluidos informativos y nuevos cargos. H-16: separadores y descuentos explícitos.
+- 1031 comprobaciones (231 fuera de los 800 checks matemáticos aleatorios). Pruebas en DOM simulado; navegador real pendiente. No se convierte moneda ni se modifica el cálculo.
 ## 0.14 beta
 - Etiquetas financieras OCR tolerantes a errores comunes, incluso sin subtotal anterior; cantidades laterales dudosas se señalan en avisos.
 - Avisos de impuestos y propinas anómalos, diferencia de total y sugerencia de corrección de un cargo cuando una edición plausible y única reconcilia el total. Sin cambios monetarios automáticos.
