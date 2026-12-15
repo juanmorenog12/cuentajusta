@@ -9,7 +9,7 @@ const BillocateReview=(()=>{
  const markScan=()=>{scanCandidate=true;};
  const clearScan=()=>{scanCandidate=false;};
  function makeState(p,bundle,restored=false){
-  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired};
+  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired,quantityWarning:!!p?.notes?.some(n=>/^(?:Cantidad dudosa OCR|Cantidad ambigua|Precio unitario dudoso)(?:\s*:|$)/.test(n))};
   let offset=0;
   if(p){
    p.items.forEach((row,i)=>{
@@ -62,7 +62,7 @@ const BillocateReview=(()=>{
    const g=s.groups.get(key),label=[...new Set(group.map(it=>it.name.replace(/\s+\(\d+\/\d+\)$/,'')))].join(' / '),identity=group.map(it=>[it.id,it.name,it.qty]);
    const qty=group.reduce((n,it)=>n+it.qty,0),price=amount(()=>group.reduce((n,it)=>n+cents(it.price),0));
    list.push({key:key+'-price',label:label+' · '+tr('Importe de la línea','Line amount'),value:price,kind:'money',trace:g.priceTrace,sig:signature([identity,group.map(it=>it.price)]),set:v=>groupPrice(key,v)});
-   list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,sig:signature(identity),set:v=>groupQuantity(key,v)});
+   list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,mandatory:s.quantityWarning||qty>=5||(qty>1&&price!==null&&price%qty!==0),sig:signature(identity),set:v=>groupQuantity(key,v)});
   }
   const sub=amount(()=>chargeSubtotal());
   for(const [id,label] of [['tax',tr('Impuestos','Tax')],['tip',tr('Propina','Tip')]]){
@@ -92,7 +92,7 @@ const BillocateReview=(()=>{
    if(!field){
     const spans=evidence(d.trace);
     const direct=spans.length>0&&d.trace.value===d.value;
-    field={sig:d.sig,spans:direct?spans:[],status:!state.force&&!state.restored&&direct&&spans.every(x=>x.minConf>=THRESHOLD)&&d.value!==null?'clear':'pending',editing:false,draft:'',error:''};
+    field={sig:d.sig,spans:direct?spans:[],status:!state.force&&!state.restored&&!d.mandatory&&direct&&spans.every(x=>x.minConf>=THRESHOLD)&&d.value!==null?'clear':'pending',editing:false,draft:'',error:''};
    }else if(field.sig!==d.sig){
     field={sig:d.sig,spans:[],status:'pending',editing:false,draft:'',error:''};
    }
@@ -145,7 +145,7 @@ const BillocateReview=(()=>{
    const f=state.fields.get(d.key),box=el('div',{class:'smart-field',id:'smart-'+d.key,'data-state':f.status});
    const val=d.kind==='structure'?'':d.value===null?tr('No disponible','Unavailable'):d.kind==='quantity'?String(d.value):money(d.value);
    box.append(el('strong',{},d.label),el('span',{class:'smart-value'},val));
-   box.append(el('small',{},f.status==='confirmed'?tr('Verificado por ti','Verified by you'):f.status==='clear'?tr('Sin alertas de lectura','No reading alerts'):tr('Comprueba este dato en la factura original.','Check this field against the original receipt.')));
+   box.append(el('small',{},f.status==='confirmed'?tr('Verificado por ti','Verified by you'):f.status==='clear'?tr('Sin alertas de lectura','No reading alerts'):d.mandatory?tr('Cantidad que requiere verificación independiente. Comprueba el recibo original aunque los totales coincidan.','Quantity needs independent verification. Check the original receipt even when totals match.'):tr('Comprueba este dato en la factura original.','Check this field against the original receipt.')));
    if(f.spans.length&&state.bundle&&f.status==='pending'){
     // Decode only on demand, not every render, and keep image fragments in memory.
     const preview=btn(tr('Ver fragmento de la factura','View receipt excerpt'),()=>{preview.disabled=true;for(const span of f.spans)cropPreview(span,previewHost,state.bundle);});
@@ -209,7 +209,15 @@ const BillocateReview=(()=>{
  drawPhotos=function(){
   const bundle=BillocateEvidence.get($('raw').value);
   if(bundle&&bundle.photos.some(p=>!photos.some(photo=>photo.file===p.file)))BillocateEvidence.clear();
-  return baseDrawPhotos();
+  const result=baseDrawPhotos();
+  const cards=$('photoList').children;
+  photos.forEach((p,i)=>{
+   if(p.rotation%360!==0&&!p.crop){
+    const img=cards[i]?.querySelector?.('img.photoThumb');
+    if(img)drawCropThumbnail(p,img);
+   }
+  });
+  return result;
  };
  // A manually loaded example is not a scanned receipt. Manual editing of scanned text remains reviewable.
  const example=$('example').onclick;$('example').onclick=()=>{clearScan();BillocateEvidence.clear();example();};

@@ -72,4 +72,38 @@ const stale=button(field(a,'g1-price'),'Correcto');
 a.state.items[0].price='3.50';a.render();stale.onclick();
 assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
 
+
+// B-01: a parser quantity warning must override even 0.999 character confidence.
+// The total can reconcile while the number of purchased units is wrong.
+function highConfidence(a,raw){
+ a.evidence.save({text:raw,photos:[],map:Array.from(raw,ch=>/\s/.test(ch)?null:{photoIndex:0,x0:10,y0:10,x1:20,y1:20,conf:.999,minConf:.999})});
+ importScan(a,raw);
+}
+a=build();
+highConfidence(a,'7 Corona 5.99\nSubtotal 5.99\nTax 0.00\nTip 0.00\nTotal 5.99');
+assert.equal(a.state.items.length,7);
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assert.ok(field(a,'g1-qty').textContent.includes('Cantidad que requiere verificación independiente'));
+assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
+assign(a);assert.equal(a.$('copy').disabled,true);assert.equal(a.$('shareBill').disabled,true);
+correct(a,'g1-qty','1');assert.equal(a.state.items.length,1);assert.equal(a.state.items[0].price,'5.99');assert.equal(a.$('printedTotal').value,'5.99');
+verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
+// Even a small ambiguous quantity triggers the warning independently of odd-cent division or large quantity.
+a=build();highConfidence(a,'2 Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assign(a);assert.equal(a.$('copy').disabled,true);
+click(field(a,'g1-qty'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,false);
+// Explicit, evenly divisible small quantities with reliable evidence are not unnecessarily flagged.
+a=build();highConfidence(a,'2 x Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
+// Explicit large quantities and nondivisible lines still require review.
+a=build();highConfidence(a,'5 x Soda 10.00\nSubtotal 10.00\nTax 0.00\nTip 0.00\nTotal 10.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+a=build();highConfidence(a,'2 x Soda 5.01\nSubtotal 5.01\nTax 0.00\nTip 0.00\nTotal 5.01');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assert.equal(a.state.items.reduce((s,it)=>s+Math.round(Number(it.price)*100),0),501);
+// I-01 source-level checks. Real mobile bounds/hit testing belongs in the browser audit.
+assert.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('.photoCard .photoThumb{transform:none!important;'));
+assert.ok(extra.includes('if(p.rotation%360!==0&&!p.crop)')&&extra.includes('if(img)drawCropThumbnail(p,img)'));
+
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');

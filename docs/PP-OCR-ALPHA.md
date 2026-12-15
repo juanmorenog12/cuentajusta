@@ -37,3 +37,8 @@ Smart Review also flags all financial fields when the imported references do not
 
 ## Alpha 7 — audit candidate
 The Smart Review feature is implemented. Run the complete legacy and new test suites, plus real Chromium, mobile Safari/Android, tamper tests and unseen private receipts. The 0.90 score is provisional; calibration and official model provenance remain open. The repo name and main/Pages are deliberately unchanged.
+
+## Alpha 8 — independent Alpha 7 audit follow-up
+- B-01: quantity warnings override confidence. Any quantity ambiguity or uncertain unit-price note conservatively requires review of all imported quantity fields; quantities of at least five or line totals not divisible in cents by quantity also require review. A matching subtotal/total is not proof of correct quantities. Corrections preserve exact-cent allocation.
+- I-01: CSS rotation no longer transforms the thumbnail over controls. Rotated non-cropped images use the existing bounded canvas renderer. Controls have a minimum 44 px height. Actual browser/mobile layout and hit testing remain to be independently checked.
+- The auditor reported 59/63 lines, 7/10 correct receipts, 50/50 Smart Review checks and 61/61 correct excerpts on Alpha 7. The confidence threshold remains 0.90, provisional and not calibrated: all four observed real errors scored at least 0.985. Do not tune on these ten receipts. Official model provenance and real mobile memory measurements remain open.

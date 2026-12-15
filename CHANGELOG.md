@@ -1,3 +1,9 @@
+# v0.20 alpha 8 — independent audit fixes
+
+- B-01: enforce quantity review on parser warnings regardless of confidence or reconciled totals; include large and nondivisible quantities.
+- I-01: render rotated thumbnails in a bounded canvas rather than overlapping controls.
+- Add high-confidence quantity regression tests. Real browser verification pending.
+
 # v0.20 alpha 7 — audit candidate
 
 - Extend review regression checks for tax, fee, disabled charges and stale controls.
