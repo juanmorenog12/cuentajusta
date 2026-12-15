@@ -222,28 +222,63 @@ function paymentLabel(k){
 }
 function requiresDiscountDecision(name){
  const k=normalize(name).trim();
- return /^(?:void|comp|happy hour|no|sin|remove|menos|coupon|cupon)\b/.test(k)||/\b(?:senior|employee|military|student|birthday|staff|empleado|jubilado|estudiante|cumpleanos|militar|personal)\b.*\b(?:discount|descuento|rebaja)\b/.test(k)||/^\d+(?:[.,]\d+)?\s*%\s+off$/.test(k);
+ const personal=/\b(?:senior|employee|military|student|birthday|staff|empleado|jubilado|estudiante|cumpleanos|militar|personal)\b/;
+ const discount=/\b(?:discount|descuento|rebaja)\b/;
+ return /^(?:void|comp|happy hour|no|sin|remove|menos|coupon|cupon)\b/.test(k)||(personal.test(k)&&discount.test(k))||/^\d+(?:[.,]\d+)?\s*%\s+off$/.test(k);
 }
-function normalizeFeeDecision(f){
- if(Number(String(f.value).replace(',','.'))<0&&requiresDiscountDecision(f.name)&&!f.individual){f.individual=true;f.mode='pending';f.personId=null;f.personIds=[];}
+function genericDiscount(name){return /^(?:discount|descuento|rebaja|coupon|cupon|promo)\b/i.test(normalize(name).trim())||financialKind(normalize(name))==='discount';}
+function normalizeFeeDecision(f,manualEdit=false){
+ if(Number(String(f.value).replace(',','.'))<0&&(requiresDiscountDecision(f.name)||(manualEdit&&genericDiscount(f.name)))&&!f.individual){
+  f.individual=true;f.mode='pending';f.personId=null;f.personIds=[];f.globalConfirmed=false;
+ }
  return f;
 }
+function recordAmount(candidates,kind,a,target,field,line,splitName=false,sign=1){
+ if(!a.alternative)return;
+ candidates.push({kind,target,field,grouped:sign*Math.abs(a.value),split:sign*Math.abs(a.alternative.value),line,splitName:splitName?a.alternative.name:null});
+}
 function resolveReceiptAmounts(out,candidates,included){
- const original=out.items.reduce((a,x)=>a+x.price,0);
- const delta=candidates.reduce((a,x)=>a+x.item.price-x.alternative.value,0);
- const discount=out.fees.filter(f=>f.value<0).reduce((a,f)=>a+f.value,0);
- const references=out.sub===null?[]:[out.sub,out.sub-discount];
- const grouped=references.includes(original)&&!references.includes(original-delta);
- const split=references.includes(original-delta)&&!references.includes(original);
- for(const c of candidates){
-  if(!grouped){c.item.name=c.alternative.name;c.item.price=c.alternative.value;}
-  out.notes.push('Importe ambiguo OCR: '+c.line+' → '+(c.item.price/100).toFixed(2)+' / '+((grouped?c.alternative.value:c.groupedPrice)/100).toFixed(2));
+ // Bounded search across each candidate. Prefer keeping printed reference
+ // tokens intact if several solutions fit; every candidate requires review.
+ const base={sub:out.items.reduce((a,x)=>a+x.price,0),fees:out.fees.reduce((a,x)=>a+x.value,0),discount:out.fees.filter(x=>x.value<0).reduce((a,x)=>a+x.value,0),tax:out.tax,tip:out.tip,printedSub:out.sub,printedTotal:out.total};
+ const incSum=included.reduce((a,x)=>a+x.value,0),canInclude=included.length>0&&included.every(x=>x.value>0);
+ let match=null,matches=0,best=Infinity;
+ if(candidates.length<=8&&(out.sub!==null||out.total!==null)){
+  for(let mask=0;mask<2**candidates.length;mask++){
+   const v={...base};let referenceChanges=0;
+   for(let i=0;i<candidates.length;i++){
+    const c=candidates[i],d=(mask&(1<<i))?c.split-c.grouped:0;
+    if(c.kind==='item')v.sub+=d;
+    else if(c.kind==='fee'){v.fees+=d;if(c.grouped<0)v.discount+=d;}
+    else if(c.kind==='subtotal'){v.printedSub+=d;if(d)referenceChanges++;}
+    else if(c.kind==='total'){v.printedTotal+=d;if(d)referenceChanges++;}
+    else if(c.kind==='tax'||c.kind==='tip')v[c.kind]+=d;
+   }
+   const subOK=v.printedSub===null||v.printedSub===v.sub||v.printedSub===v.sub+v.discount;
+   const total=v.sub+v.fees+v.tax+v.tip;
+   const totalOK=v.printedTotal===null||v.printedTotal===total||(canInclude&&v.printedSub!==null&&v.printedTotal===total+incSum);
+   if(subOK&&totalOK){if(referenceChanges<best){best=referenceChanges;matches=0;}if(referenceChanges===best){match=mask;matches++;}}
+  }
+ }
+ const unique=matches===1;
+ for(let i=0;i<candidates.length;i++){
+  const c=candidates[i],split=unique?!!(match&(1<<i)):!['subtotal','total'].includes(c.kind);
+  if(split){
+   if(c.kind==='tax'||c.kind==='tip')out[c.kind]+=c.split-c.grouped;
+   else c.target[c.field]=c.split;
+   if(c.splitName&&c.kind==='item'){
+    c.target.name=c.splitName;
+    if(c.target.trailingQty){c.target.qty=c.target.trailingQty;c.target.name=c.target.name.replace(/\s+\d{1,2}$/,'');}
+   }
+  }
+  out.notes.push('Importe ambiguo OCR: '+c.line+' → '+((split?c.split:c.grouped)/100).toFixed(2)+' / '+((split?c.grouped:c.split)/100).toFixed(2));
   out.reviewRequired=true;
  }
- if(candidates.length&&!grouped&&!split)out.notes.push('No se pudo resolver el formato con el subtotal. Verifica cada importe ambiguo.');
- const sub=out.items.reduce((a,x)=>a+x.price,0),sum=included.reduce((a,x)=>a+x.value,0);
+ if(candidates.length&&!unique)out.notes.push('No se pudo resolver el formato con el subtotal. Verifica cada importe ambiguo.');
+ for(const it of out.items)delete it.trailingQty;
+ const sub=out.items.reduce((a,x)=>a+x.price,0),discount=out.fees.filter(x=>x.value<0).reduce((a,x)=>a+x.value,0);
  const baseline=sub+out.tax+out.tip+out.fees.reduce((a,x)=>a+x.value,0);
- if(included.length&&sum>0&&included.every(x=>x.value>0)&&out.sub!==null&&out.total!==null&&(out.sub===sub||out.sub===sub+discount)&&out.total!==baseline&&out.total===baseline+sum){
+ if(canInclude&&incSum>0&&out.sub!==null&&out.total!==null&&(out.sub===sub||out.sub===sub+discount)&&out.total!==baseline&&out.total===baseline+incSum){
   for(const x of included){
    if(x.kind==='includedTax')out.tax+=x.value;
    else if(/^(?:tip|propina|gratuity|included tip|included gratuity)\b/i.test(normalize(x.name)))out.tip+=x.value;
@@ -253,7 +288,6 @@ function resolveReceiptAmounts(out,candidates,included){
   out.reviewRequired=true;
  }
 }
-
 function quantityInfo(name,rawLabel,notes,line){
  let qty=1;
  const protectedName=/^(?:7\s*up\b|3\s+leches\b|(?:4|cuatro)\s+quesos\b|(?:2|two)\s+good\b|5\s+hour\b|4\s+seasons\b|5\s+guys\b|100\s*%\s+)/i;
@@ -361,9 +395,9 @@ function suggestSubtotalCorrection(lines,printed){
 function parseReceipt(text){
  const joinedInput=joinReceiptPriceLines(text),receiptLines=joinedInput.text.split(/\r?\n/);
  const out={items:[],fees:[],tax:0,tip:0,sub:null,total:null,notes:[],ignored:[],reviewRequired:false},candidates=[],included=[];
- let suggestions=false,seenTotal=false,seenSub=false,taxSeen=false,tipSeen=false;
+ let suggestions=false,seenTotal=false,seenSub=false,taxSeen=false,tipSeen=false,qtyColumn=false;
  for(let i=0;i<receiptLines.length;i++){
-  const line=receiptLines[i].trim();if(!line)continue;
+  const line=receiptLines[i].trim();if(!line)continue;if(/\b(?:cant\.?|cantidad|qty|quantity)\b/i.test(line)&&/\b(?:producto|descripcion|description|item|precio|price|importe|amount|total)\b/i.test(normalize(line))&&!/\d[.,]\d{2}/.test(line)){qtyColumn=true;out.ignored.push(line);continue;}
   if(isTipGuide(line)){suggestions=true;out.ignored.push(line);continue;}
   if(isTipGuideRow(line)&&!/^\s*\d+(?:[.,]\d+)?\s*%\s+off\b/i.test(line)){out.ignored.push(line);continue;}if(suggestions&&/%/.test(line)&&/^(?:tip|propina|gratuity|good|great|excellent|fair|generous|recommended)\b/i.test(normalize(line))){out.ignored.push(line);continue;}
   let a;
@@ -377,7 +411,7 @@ function parseReceipt(text){
    if(/\d[.,]\d{2}(?:\D|$)/.test(line))out.notes.push('Línea con importe sin clasificar: '+line);else out.ignored.push(line);
    continue;
   }
-  if(a.alternative&&(/^(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)$/i.test(normalize(a.name))||financialKind(financialOCRLabel(a.name))==='tax')){
+  if(a.alternative&&/^(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)$/i.test(normalize(a.name))){
    out.notes.push('Importe ambiguo OCR: '+line);out.reviewRequired=true;a={...a.alternative};
   }
   if(a.uncertain){out.notes.push('Importe ambiguo OCR: '+line);out.reviewRequired=true;}
@@ -387,14 +421,14 @@ function parseReceipt(text){
   const k=financialOCRLabel(a.name),kind=financialKind(k);
   if(k!==normalize(a.name).trim().replace(/\s+/g,' '))out.notes.push('Etiqueta OCR ajustada: '+a.name+' → '+k);
   if(kind)suggestions=false;
-  if(kind==='subtotal'){if(out.sub!==null)out.notes.push('Más de un subtotal; revisar.');out.sub=a.value;seenSub=true;continue;}
-  if(kind==='total'){if(out.total!==null)out.notes.push('Más de un total; se usó el último.');out.total=a.value;seenTotal=true;if(/\b(?:eur|cop|mxn|cad|gbp)$/.test(k))out.notes.push('Moneda distinta de USD: '+line);continue;}
-  if(kind==='includedTax'||kind==='includedCharge'){out.notes.push((kind==='includedTax'?'Impuesto incluido, no sumado: ':'Cargo incluido, no sumado: ')+line);included.push({kind,name:a.name,value:a.value,line});continue;}
-  if(kind==='tax'){if(a.value<0){out.notes.push('Impuesto negativo: revisar.');continue;}if(taxSeen)out.notes.push('Varios impuestos sumados; comprueba que no se repitan.');out.tax+=a.value;taxSeen=true;continue;}
-  if(kind==='tip'){if(seenTotal||tipSeen)out.notes.push('Propina después del total o repetida: confirma que sea real y ajusta el total.');if(a.value>=0)out.tip+=a.value;else out.notes.push('Propina negativa: revisar.');tipSeen=true;continue;}
+  if(kind==='subtotal'){if(out.sub!==null)out.notes.push('Más de un subtotal; revisar.');out.sub=a.value;for(let j=candidates.length-1;j>=0;j--)if(candidates[j].kind==='subtotal')candidates.splice(j,1);recordAmount(candidates,'subtotal',a,out,'sub',line,false,Math.sign(a.value)||1);seenSub=true;continue;}
+  if(kind==='total'){if(out.total!==null)out.notes.push('Más de un total; se usó el último.');out.total=a.value;for(let j=candidates.length-1;j>=0;j--)if(candidates[j].kind==='total')candidates.splice(j,1);recordAmount(candidates,'total',a,out,'total',line,false,Math.sign(a.value)||1);seenTotal=true;if(/\b(?:eur|cop|mxn|cad|gbp)$/.test(k))out.notes.push('Moneda distinta de USD: '+line);continue;}
+  if(kind==='includedTax'||kind==='includedCharge'){out.notes.push((kind==='includedTax'?'Impuesto incluido, no sumado: ':'Cargo incluido, no sumado: ')+line);if(a.alternative){out.notes.push('Importe ambiguo OCR: '+line+' → '+(a.value/100).toFixed(2)+' / '+(a.alternative.value/100).toFixed(2));out.reviewRequired=true;}included.push({kind,name:a.name,value:a.alternative?a.alternative.value:a.value,line});continue;}
+  if(kind==='tax'){if(a.value<0){out.notes.push('Impuesto negativo: revisar.');continue;}if(taxSeen)out.notes.push('Varios impuestos sumados; comprueba que no se repitan.');out.tax+=a.value;recordAmount(candidates,'tax',a,out,'tax',line);taxSeen=true;continue;}
+  if(kind==='tip'){if(seenTotal||tipSeen)out.notes.push('Propina después del total o repetida: confirma que sea real y ajusta el total.');if(a.value>=0){out.tip+=a.value;recordAmount(candidates,'tip',a,out,'tip',line);}else out.notes.push('Propina negativa: revisar.');tipSeen=true;continue;}
   const explicitDiscount=a.value<0&&/^(?:void|comp|discount|descuento|coupon|cupon|happy hour|promo|no|sin|remove|menos)\b/.test(k);
-  if((a.value<0&&requiresDiscountDecision(k))||(a.value!==0&&/^(?:void|comp|happy hour)$/.test(k))||(kind==='discount'&&a.value!==0&&requiresDiscountDecision(k))){out.fees.push({name:a.name,value:-Math.abs(a.value),type:'fixed',mode:'pending',individual:true});out.notes.push('Descuento individual pendiente: '+line);continue;}if(kind==='individualDiscount'&&a.value>=0){out.notes.push('Nombre de producto con posible descuento: '+line);}
-  if(kind==='fee'||kind==='discount'||explicitDiscount){out.fees.push({name:a.name,value:kind==='discount'||explicitDiscount?-Math.abs(a.value):a.value,type:'fixed',mode:'proportional'});continue;}
+  if((a.value<0&&(requiresDiscountDecision(k)||genericDiscount(k)||explicitDiscount))||(a.value!==0&&/^(?:void|comp|happy hour)$/.test(k))||(kind==='discount'&&a.value!==0)){const f={name:a.name,value:-Math.abs(a.value),type:'fixed',mode:'pending',individual:true};out.fees.push(f);recordAmount(candidates,'fee',a,f,'value',line,false,-1);out.notes.push('Descuento individual pendiente: '+line);continue;}if(kind==='individualDiscount'&&a.value>=0){out.notes.push('Nombre de producto con posible descuento: '+line);}
+  if(kind==='fee'||kind==='discount'||explicitDiscount){const f={name:a.name,value:kind==='discount'||explicitDiscount?-Math.abs(a.value):a.value,type:'fixed',mode:'proportional'};out.fees.push(f);recordAmount(candidates,'fee',a,f,'value',line,false,Math.sign(f.value)||1);continue;}
   if(paymentLabel(k)){out.notes.push('Línea de pago con importe ignorada: '+line);continue;}
   if(seenSub||seenTotal||a.value<0||/^(?:table|mesa|server|cajero|receipt|invoice|date|fecha|hora|phone|tel|order|check)\s*(?:[:#]\s*|\s+)\d/i.test(k)){out.notes.push('Línea sin clasificar: '+line);continue;}
   // A genuine product line can resume after a guide before subtotal.
@@ -410,7 +444,15 @@ function parseReceipt(text){
     else{out.notes.push('Precio unitario dudoso: '+line);}
    }
   }
-  const item={name:q.name,price:a.value,qty:q.qty};out.items.push(item);if(a.alternative)candidates.push({item,alternative:a.alternative,groupedPrice:a.value,line});
+  const item={name:q.name,price:a.value,qty:q.qty};
+  if(qtyColumn&&q.qty===1){
+   const trailing=(a.alternative?a.alternative.name:q.name).match(/^(.*?)\s+(\d{1,2})$/);
+   if(trailing&&+trailing[2]>=1&&+trailing[2]<=30){
+    if(a.alternative)item.trailingQty=+trailing[2];
+    else{item.name=trailing[1];item.qty=+trailing[2];}
+   }
+  }
+  out.items.push(item);recordAmount(candidates,'item',a,item,'price',line,true);
  }
  resolveReceiptAmounts(out,candidates,included);
  if(joinedInput.joined)out.notes.push('Se unieron nombres y precios de líneas consecutivas. Revisa la interpretación.');
