@@ -1,0 +1,17 @@
+// No browser or model inference: smoke tests for alpha source, evidence alignment and original integration.
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'), read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const worker=read('vendor/ppocr/worker.js'),client=read('vendor/ppocr/client.js'),html=read('index.html');
+new Function(client);
+const api=new Function('self','URL',worker+'\nreturn {toRows,components,SPECS};')({location:{href:'https://example.test/vendor/ppocr/worker.js'}},URL);
+assert.equal(Object.keys(api.SPECS).length,6);
+const box=(text,x,y)=>({text,x0:x,x1:x+text.length*10,y0:y,y1:y+12,chars:[...text].map((ch,i)=>({ch,conf:.95,minConf:.91,x0:x+i*10,x1:x+(i+1)*10,y0:y,y1:y+12}))});
+let o=api.toRows([box('3.49',150,10),box('SODA',0,10),box('3.49',150,30),box('JUICE',0,30)]);
+assert.equal(o.text.length,o.map.length);assert.equal(o.text.trim().split('\n').length,2);
+const positions=[...o.text.matchAll(/3\.49/g)].map(m=>o.map[m.index].y0);
+assert.deepEqual(positions,[10,30]);assert.deepEqual(api.toRows([]),{text:'',map:[]});
+assert.equal(api.components(Float32Array.from([0,.8,0,.9,.9,0,0,0,0]),3,3,.3).length,1);
+assert.ok(html.includes('src="vendor/ppocr/client.js"'));
+assert.ok(worker.includes('await verify(name,await response.arrayBuffer())')&&worker.includes('wasmPaths={mjs:mjsURL}')&&worker.includes('numThreads=1'));
+assert.ok(client.includes("await legacyScan()")&&client.includes("verifyOCRAbort(signal)")&&!client.includes('importText()'));
+console.log('PP-OCR alpha source, pins, layout, evidence alignment and integration smoke checks passed; browser inference not tested.');

@@ -1,0 +1,194 @@
+// Billocate v0.20 experimental worker. Derived from Claude's transferred PP-OCRv6 prototype.
+// Dedicated worker: only public, pinned assets may enter CacheStorage. Receipt pixels remain in memory.
+'use strict';
+const SPECS=Object.freeze({
+  "ort/ort.wasm.min.js": [
+    53796,
+    "b8a78c408c40da65fdc8ba0846f7b2948e92a4c6d6b23cc8e4165e428ad95443"
+  ],
+  "ort/ort-wasm-simd-threaded.mjs": [
+    24738,
+    "30ed0b5cd1182ede931fea448afb567d4dc705ec957af09f108a2be5f770dac3"
+  ],
+  "ort/ort-wasm-simd-threaded.wasm": [
+    14848852,
+    "4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d"
+  ],
+  "models/ppocrv6-small/det.onnx": [
+    9880512,
+    "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e"
+  ],
+  "models/ppocrv6-small/rec.onnx": [
+    21159378,
+    "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634"
+  ],
+  "models/ppocrv6-small/dict.json": [
+    131078,
+    "d8a5fa55a186d9d49846da3297a5b5cef4f49791d7bc0624d82ef984b22ea5bf"
+  ]
+});
+const ROOT=new URL('./',self.location.href);
+const CACHE='billocate-ppocr-assets:1:'+ROOT.href;
+let det,rec,chars,cacheOK=true,working=false;
+const notify=(id,kind,data={})=>self.postMessage({id,kind,...data});
+async function digest(b){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function verify(name,b){const [size,hash]=SPECS[name];if(b.byteLength!==size||await digest(b)!==hash)throw Error('PP-OCR asset integrity: '+name);return b;}
+async function loadAsset(name){
+ if(!Object.hasOwn(SPECS,name))throw Error('Unknown PP-OCR asset');
+ const url=new URL('assets/'+name,ROOT).href;
+ let cache;
+ try{cache=await caches.open(CACHE);}catch{cacheOK=false;}
+ const saved=cache?await cache.match(url):null;
+ if(saved){try{return await verify(name,await saved.arrayBuffer());}catch(e){await cache.delete(url);throw e;}}
+ const response=await fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error'});
+ if(!response.ok||response.redirected)throw Error('PP-OCR asset unavailable: '+name);
+ const b=await verify(name,await response.arrayBuffer());
+ if(cache){try{await cache.put(url,new Response(b));}catch{cacheOK=false;}}
+ return b;
+}
+async function prepareAssets(id){
+ let i=0;
+ for(const name of Object.keys(SPECS)){await loadAsset(name);notify(id,'progress',{fraction:++i/6});}
+ return {cached:cacheOK};
+}
+async function init(id){
+ if(det&&rec)return {threads:1,cached:cacheOK};
+ let i=0;const get=async name=>{const b=await loadAsset(name);notify(id,'progress',{fraction:++i/6});return b;};
+ const js=await get('ort/ort.wasm.min.js'),mjs=await get('ort/ort-wasm-simd-threaded.mjs'),wasm=await get('ort/ort-wasm-simd-threaded.wasm');
+ const jsURL=URL.createObjectURL(new Blob([js],{type:'text/javascript'}));
+ const mjsURL=URL.createObjectURL(new Blob([mjs],{type:'text/javascript'}));
+ try{
+  importScripts(jsURL);
+  if(typeof ort==='undefined'||!ort.InferenceSession)throw Error('ONNX Runtime unavailable');
+  ort.env.wasm.numThreads=1;ort.env.wasm.simd=true;ort.env.wasm.proxy=false;
+  ort.env.wasm.wasmPaths={mjs:mjsURL};ort.env.wasm.wasmBinary=wasm;
+  const options={executionProviders:['wasm'],graphOptimizationLevel:'all'};
+  det=await ort.InferenceSession.create(new Uint8Array(await get('models/ppocrv6-small/det.onnx')),options);
+  rec=await ort.InferenceSession.create(new Uint8Array(await get('models/ppocrv6-small/rec.onnx')),options);
+  const dict=JSON.parse(new TextDecoder().decode(await get('models/ppocrv6-small/dict.json')));
+  if(!Array.isArray(dict)||dict.length!==18709)throw Error('Unexpected PP-OCR dictionary');
+  chars=['',...dict,' '];
+  return {threads:1,cached:cacheOK};
+ }finally{URL.revokeObjectURL(jsURL);URL.revokeObjectURL(mjsURL);}
+}
+// Same detector, recognizer and spatial grouping parameters as the transfer benchmark.
+// The app already applies the RC2 grayscale/contrast/crop/rotation stage once.
+const D={multiple:32,mean:[.485,.456,.406],std:[.229,.224,.225],thresh:.3,boxThresh:.6,unclip:1.5,minSide:3};
+const R={height:48,minWidth:320,maxWidth:3200,batch:8,mean:.5,std:.5};
+function chwBGR(data,w,h,mean,std,off,out,W=w){
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const p=(y*w+x)*4,o=off+y*W+x,plane=h*W;
+  out[o]=(data[p+2]/255-mean[0])/std[0];out[o+plane]=(data[p+1]/255-mean[1])/std[1];out[o+2*plane]=(data[p]/255-mean[2])/std[2];
+ }
+ return out;
+}
+function components(prob,w,h,thresh){
+ const lab=new Int32Array(w*h),boxes=[],st=[];let n=0;
+ for(let i=0;i<w*h;i++){
+  if(prob[i]<=thresh||lab[i])continue;n++;let x0=w,y0=h,x1=0,y1=0,cnt=0,sum=0;st.push(i);lab[i]=n;
+  while(st.length){
+   const j=st.pop(),x=j%w,y=(j/w)|0;cnt++;sum+=prob[j];
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+   if(x>0&&prob[j-1]>thresh&&!lab[j-1]){lab[j-1]=n;st.push(j-1);}
+   if(x<w-1&&prob[j+1]>thresh&&!lab[j+1]){lab[j+1]=n;st.push(j+1);}
+   if(y>0&&prob[j-w]>thresh&&!lab[j-w]){lab[j-w]=n;st.push(j-w);}
+   if(y<h-1&&prob[j+w]>thresh&&!lab[j+w]){lab[j+w]=n;st.push(j+w);}
+  }
+  boxes.push({x0,y0,x1,y1,score:sum/cnt});
+ }
+ return boxes;
+}
+function toRows(items){
+ const its=items.map(it=>({...it,cy:(it.y0+it.y1)/2,h:it.y1-it.y0})).sort((a,b)=>a.cy-b.cy),rows=[];
+ for(const it of its){
+  const r=rows.find(r=>Math.abs(it.cy-r.cy)<.5*Math.min(it.h,r.h));
+  if(r){r.its.push(it);r.cy=r.its.reduce((a,x)=>a+x.cy,0)/r.its.length;r.h=r.its.reduce((a,x)=>a+x.h,0)/r.its.length;}
+  else rows.push({cy:it.cy,h:it.h,its:[it]});
+ }
+ rows.sort((a,b)=>a.cy-b.cy);
+ const x0=Math.min(...its.map(i=>i.x0)),cws=its.map(i=>(i.x1-i.x0)/Math.max(1,i.text.length)).sort((a,b)=>a-b),cw=cws[cws.length>>1]||10;
+ let text='';const map=[];
+ rows.forEach(r=>{
+  let line='';const lm=[];
+  for(const it of r.its.sort((a,b)=>a.x0-b.x0)){
+   const col=Math.round((it.x0-x0)/cw),pad=Math.max(line?1:0,col-line.length);
+   line+=' '.repeat(pad);for(let p=0;p<pad;p++)lm.push(null);
+   for(let k=0;k<it.text.length;k++)lm.push(it.chars[k]||null);
+   line+=it.text;
+  }
+  const t=line.trimEnd();text+=t+'\n';map.push(...lm.slice(0,t.length),null);
+ });
+ return {text,map};
+}
+function disposeTensor(x){try{x?.dispose?.();}catch{}}
+async function recognize(canvas){
+ const W=canvas.width,H=canvas.height,dw=Math.max(32,Math.round(W/32)*32),dh=Math.max(32,Math.round(H/32)*32);
+ const c=new OffscreenCanvas(dw,dh),cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(canvas,0,0,dw,dh);
+ const input=new ort.Tensor('float32',chwBGR(cx.getImageData(0,0,dw,dh).data,dw,dh,D.mean,D.std,0,new Float32Array(3*dw*dh)),[1,3,dh,dw]);
+ let outputs,boxes;
+ try{
+  outputs=await det.run({[det.inputNames[0]]:input});const prob=outputs[det.outputNames[0]].data,sx=W/dw,sy=H/dh;
+  if(prob.length!==dw*dh)throw Error('Unexpected detector dimensions');
+  boxes=components(prob,dw,dh,D.thresh).filter(b=>b.score>=D.boxThresh&&(b.x1-b.x0)>=D.minSide&&(b.y1-b.y0)>=D.minSide).map(b=>{
+   const bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,d=bw*bh*D.unclip/(2*(bw+bh));
+   return {x0:Math.max(0,(b.x0-d)*sx),y0:Math.max(0,(b.y0-d)*sy),x1:Math.min(W,(b.x1+1+d)*sx),y1:Math.min(H,(b.y1+1+d)*sy),detScore:b.score};
+  });
+ }finally{disposeTensor(input);if(outputs)Object.values(outputs).forEach(disposeTensor);c.width=c.height=1;}
+ // Refuse pathological pages rather than allocating unbounded recognition buffers.
+ if(boxes.length>3000)throw Error('Too many text regions');
+ const order=boxes.map((b,i)=>({i,b,ratio:(b.x1-b.x0)/(b.y1-b.y0)})).sort((a,b)=>a.ratio-b.ratio),out=new Array(boxes.length);
+ for(let k=0;k<order.length;k+=R.batch){
+  const grp=order.slice(k,k+R.batch),Wm=Math.min(R.maxWidth,Math.ceil(R.height*Math.max(R.minWidth/R.height,...grp.map(g=>g.ratio))));
+  const buf=new Float32Array(grp.length*3*R.height*Wm),widths=[];
+  grp.forEach((g,n)=>{
+   const w=Math.max(1,Math.min(Wm,Math.ceil(R.height*g.ratio)));widths.push(w);
+   const cc=new OffscreenCanvas(w,R.height),c2=cc.getContext('2d',{willReadFrequently:true});
+   c2.drawImage(canvas,g.b.x0,g.b.y0,g.b.x1-g.b.x0,g.b.y1-g.b.y0,0,0,w,R.height);
+   chwBGR(c2.getImageData(0,0,w,R.height).data,w,R.height,[.5,.5,.5],[.5,.5,.5],n*3*R.height*Wm,buf,Wm);cc.width=cc.height=1;
+  });
+  const x=new ort.Tensor('float32',buf,[grp.length,3,R.height,Wm]);let result;
+  try{
+   result=await rec.run({[rec.inputNames[0]]:x});const y=result[rec.outputNames[0]],[N,L,C]=y.dims,yd=y.data,step=Wm/L;
+   if(N!==grp.length||C!==chars.length||!L)throw Error('Unexpected recognizer dimensions');
+   grp.forEach((g,n)=>{
+    const glyphs=[];let prev=0;
+    for(let l=0;l<L;l++){
+     let best=0,bv=-1;const off=(n*L+l)*C;
+     for(let q=0;q<C;q++){const v=yd[off+q];if(v>bv){bv=v;best=q;}}
+     if(best!==0&&best===prev&&glyphs.length){const gl=glyphs[glyphs.length-1];gl.t1=l;gl.probs.push(bv);}
+     else if(best!==0&&best<chars.length)glyphs.push({ch:chars[best],t0:l,t1:l,probs:[bv]});
+     prev=best;
+    }
+    const sc=(g.b.x1-g.b.x0)/widths[n],outChars=[];
+    for(const gl of glyphs){
+     const a=Math.min(gl.t0*step,widths[n]),b=Math.min((gl.t1+1)*step,widths[n]);
+     const ch={ch:gl.ch,conf:gl.probs.reduce((a,b)=>a+b,0)/gl.probs.length,minConf:Math.min(...gl.probs),x0:g.b.x0+a*sc,x1:g.b.x0+b*sc,y0:g.b.y0,y1:g.b.y1};
+     for(let i=0;i<gl.ch.length;i++)outChars.push(ch);
+    }
+    const conf=glyphs.length?glyphs.reduce((a,gl)=>a+gl.probs[0],0)/glyphs.length:0;
+    let text=glyphs.map(gl=>gl.ch).join('');const lead=text.length-text.trimStart().length;text=text.trim();
+    out[g.i]={text,conf,chars:outChars.slice(lead,lead+text.length),...g.b};
+   });
+  }finally{disposeTensor(x);if(result)Object.values(result).forEach(disposeTensor);}
+ }
+ const items=out.filter(o=>o&&o.text),lay=toRows(items);
+ return {...lay,confidence:items.length?100*items.reduce((a,x)=>a+x.conf,0)/items.length:0,boxes:boxes.length,width:W,height:H};
+}
+self.onmessage=async({data:m})=>{
+ const id=m?.id;
+ if(working){notify(id,'error',{message:'PP-OCR worker busy'});return;}
+ working=true;
+ try{
+  let value;
+  if(m.type==='prepare')value=await prepareAssets(id);
+  else if(m.type==='init')value=await init(id);
+  else if(m.type==='scan'){
+   if(!det||!rec)throw Error('PP-OCR not initialized');
+   const {width,height,pixels}=m;
+   if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||Math.max(width,height)>2200||!(pixels instanceof ArrayBuffer)||pixels.byteLength!==width*height*4)throw Error('Invalid image dimensions');
+   const c=new OffscreenCanvas(width,height);
+   try{c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(pixels),width,height),0,0);value=await recognize(c);}finally{c.width=c.height=1;}
+  }else throw Error('Unknown PP-OCR operation');
+  notify(id,'result',{value});
+ }catch(e){notify(id,'error',{message:String(e?.message||e).slice(0,200)});}finally{working=false;}
+};

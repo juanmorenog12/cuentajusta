@@ -1,3 +1,9 @@
+# v0.20 alpha 1 — experimental Billocate OCR integration
+
+- Added a dedicated PP-OCRv6 Small worker with pinned runtime/model integrity, local cache and character evidence.
+- Kept Tesseract as technical fallback and the RC2 parser unchanged. Explicit import until Smart Review is ready.
+- Assets installed from the verified transfer ZIP; official provenance, actual browser inference, mobile tests, Smart Review and rebranding remain release gates.
+
 # Historial
 ## 0.18 beta
 - T-03: seis dependencias OCR alojadas en el mismo origen, fijadas con SHA-256 y licencias upstream. Los archivos grandes se reconstruyen desde fragmentos binarios; se comprueba la huella completa antes de ejecutar. CSP sin CDN; modelos verificados transferidos al worker y caché de idioma interna deshabilitada.
