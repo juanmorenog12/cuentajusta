@@ -2,7 +2,7 @@
 
 **Your bill. Your share.** · GEN-001
 
-Billocate (formerly Cuenta Justa) is a free, privacy-focused web app for splitting receipts. This development branch contains v0.20 Alpha 10 (audit candidate); the public v0.19 RC2 remains unchanged.
+Billocate (formerly Cuenta Justa) is a free, privacy-focused web app for splitting receipts. This development branch contains v0.20 Alpha 11 (development candidate); the public v0.19 RC2 remains unchanged.
 
 ## Features
 - Scan one or up to 12 receipt photos, with manual cropping and rotation, or enter items manually.

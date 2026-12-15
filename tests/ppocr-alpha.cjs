@@ -16,3 +16,10 @@ assert.ok(html.includes('src="vendor/ppocr/client.js"'));
 assert.ok(worker.includes('await verify(name,await response.arrayBuffer())')&&worker.includes('wasmPaths={mjs:mjsURL}')&&worker.includes('numThreads=1'));
 assert.ok(client.includes("await legacyScan()")&&client.includes("verifyOCRAbort(signal)")&&!client.includes('importText()'));
 console.log('PP-OCR alpha source, pins, layout, evidence alignment and integration smoke checks passed; browser inference not tested.');
+// A slight slope across a long gap changes the price's row partner.
+const inclined=[{...box('COFFEE',0,10),rw:60,rh:12,ang:Math.atan(.05)},box('3.49',200,20)];
+const tilted=api.toRows(inclined);
+assert.equal(tilted.associationRisk,true);
+assert.equal(tilted.text.trim().split('\n').length,1);
+assert.equal(tilted.map.length,tilted.text.length);
+assert.equal(o.associationRisk,false);

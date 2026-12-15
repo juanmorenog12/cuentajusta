@@ -92,7 +92,9 @@ verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
 a=build();highConfidence(a,'2 Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
 assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 assign(a);assert.equal(a.$('copy').disabled,true);
-click(field(a,'g1-qty'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,false);
+click(field(a,'g1-qty'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,true);
+assert.equal(field(a,'printedTotal').attrs['data-state'],'pending');
+click(field(a,'printedTotal'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,false);
 // Explicit, evenly divisible small quantities with reliable evidence are not unnecessarily flagged.
 a=build();highConfidence(a,'2 x Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
 assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
@@ -163,3 +165,18 @@ const wrong=a.parseReceipt(table.replace('TOTAL 11.50','TOTAL 15.50'));assert.ok
 const gratuity=a.parseReceipt('Tea 10.00\n15% Gratuity 1.50\nTotal 11.50');assert.equal(gratuity.tip,150);assert.ok(gratuity.structureReview);
 assert.equal(a.parseReceipt('Tea 10.00\nTotal 10.00\n15% Gratuity 1.50').tip,0);
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');
+// A disagreement about row partners must block even an exactly reconciled scan.
+a=build();
+{
+ const raw='Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50';
+ a.evidence.save({text:raw,associationRisk:true,photos:[],map:Array.from(raw,ch=>/\s/.test(ch)?null:{photoIndex:0,x0:1,y0:1,x1:2,y1:2,conf:.999,minConf:.999})});
+ importScan(a,raw);
+ for(const k of ['receipt-layout','g1-price','g2-price','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
+ assign(a);assert.ok(a.$('copy').disabled);
+}
+a=build();a.review.markScan();
+const proposal=a.parseReceipt('Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nXYZ 9.50');
+assert.equal(proposal.total,950);assert.ok(proposal.reviewRequired);
+assert.ok(proposal.notes.some(n=>n.startsWith('Total sugerido')));
+const conflict=a.parseReceipt('Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nXYZ 9.50\nTotal 10.00');
+assert.equal(conflict.total,1000);assert.ok(conflict.structureReview);

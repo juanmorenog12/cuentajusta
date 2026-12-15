@@ -89,44 +89,64 @@ function chwBGR(data,w,h,mean,std,off,out,W=w){
 function components(prob,w,h,thresh){
  const lab=new Int32Array(w*h),boxes=[],st=[];let n=0;
  for(let i=0;i<w*h;i++){
-  if(prob[i]<=thresh||lab[i])continue;n++;let x0=w,y0=h,x1=0,y1=0,cnt=0,sum=0;st.push(i);lab[i]=n;
+  if(prob[i]<=thresh||lab[i])continue;n++;let x0=w,y0=h,x1=0,y1=0,cnt=0,sum=0,mx=0,my=0,mxx=0,myy=0,mxy=0;st.push(i);lab[i]=n;
   while(st.length){
-   const j=st.pop(),x=j%w,y=(j/w)|0;cnt++;sum+=prob[j];
+   const j=st.pop(),x=j%w,y=(j/w)|0;cnt++;sum+=prob[j];mx+=x;my+=y;mxx+=x*x;myy+=y*y;mxy+=x*y;
    if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
    if(x>0&&prob[j-1]>thresh&&!lab[j-1]){lab[j-1]=n;st.push(j-1);}
    if(x<w-1&&prob[j+1]>thresh&&!lab[j+1]){lab[j+1]=n;st.push(j+1);}
    if(y>0&&prob[j-w]>thresh&&!lab[j-w]){lab[j-w]=n;st.push(j-w);}
    if(y<h-1&&prob[j+w]>thresh&&!lab[j+w]){lab[j+w]=n;st.push(j+w);}
   }
-  boxes.push({x0,y0,x1,y1,score:sum/cnt});
+  {const ux=mx/cnt,uy=my/cnt,cxx=mxx/cnt-ux*ux,cyy=myy/cnt-uy*uy,cxy=mxy/cnt-ux*uy,th=0.5*Math.atan2(2*cxy,cxx-cyy),tr=cxx+cyy,de=Math.sqrt(Math.max(0,(cxx-cyy)**2/4+cxy*cxy)),l1=tr/2+de,l2=Math.max(0,tr/2-de);
+   boxes.push({x0,y0,x1,y1,score:sum/cnt,ang:Math.abs(th)<0.35?th:0,ux,uy,len:Math.sqrt(12*l1)+1,thick:Math.sqrt(12*l2)+1});}
  }
  return boxes;
 }
-function toRows(items){
- const its=items.map(it=>({...it,cy:(it.y0+it.y1)/2,h:it.y1-it.y0})).sort((a,b)=>a.cy-b.cy),rows=[];
+function horizontalRows(items){
+ const its=items.map((it,id)=>({...it,id,cy:(it.y0+it.y1)/2,h:it.y1-it.y0})).sort((a,b)=>a.cy-b.cy),rows=[];
  for(const it of its){
   const r=rows.find(r=>Math.abs(it.cy-r.cy)<.5*Math.min(it.h,r.h));
   if(r){r.its.push(it);r.cy=r.its.reduce((a,x)=>a+x.cy,0)/r.its.length;r.h=r.its.reduce((a,x)=>a+x.h,0)/r.its.length;}
   else rows.push({cy:it.cy,h:it.h,its:[it]});
  }
- rows.sort((a,b)=>a.cy-b.cy);
+ return rows;
+}
+// Match by detection identity, even for several items with the same price.
+function partners(rows){
+ const sets=new Map();
+ for(const row of rows){
+  const names=row.its.filter(x=>!moneyBox(x)).map(x=>x.id).sort((a,b)=>a-b).join(',');
+  for(const x of row.its)if(moneyBox(x))sets.set(x.id,names);
+ }
+ return sets;
+}
+function moneyBox(it){return /\d[.,]\d{2}\s*[A-Z]{0,2}$/i.test(it.text.trim());}
+function toRows(items){
+ if(!items.length)return {text:'',map:[]};
+ const its=items.map((it,id)=>({...it,id,cx_:it.cx??(it.x0+it.x1)/2,cy_:it.cy??(it.y0+it.y1)/2,h_:it.rh??(it.y1-it.y0),s_:Math.tan(it.ang||0)})).sort((a,b)=>a.cy_-b.cy_);
+ const long=its.filter(i=>(i.rw||0)>3*i.h_).map(i=>i.s_).sort((a,b)=>a-b);const g=long.length?long[long.length>>1]:0;
+ const rows=[];
+ for(const it of its){let best=null,bd=1e9;
+  for(const r of rows.slice(-8)){const ref=r.its.reduce((a,b)=>((b.rw||0)>(a.rw||0)?b:a));const s=Math.abs(ref.s_-g)<0.02?ref.s_:g;
+   const yAt=ref.cy_+s*(it.cx_-ref.cx_),d=Math.abs(it.cy_-yAt),h=Math.min(it.h_,ref.h_);
+   if(d<.5*h&&d<bd&&!r.its.some(x=>x.x1>it.x0+2&&it.x1>x.x0+2)){bd=d;best=r;}}
+  if(best)best.its.push(it);else rows.push({its:[it]});}
+ const key=r=>{const ref=r.its.reduce((a,b)=>((b.rw||0)>(a.rw||0)?b:a));return ref.cy_-g*ref.cx_;};
+ rows.sort((a,b)=>key(a)-key(b));
  const x0=Math.min(...its.map(i=>i.x0)),cws=its.map(i=>(i.x1-i.x0)/Math.max(1,i.text.length)).sort((a,b)=>a-b),cw=cws[cws.length>>1]||10;
  let text='';const map=[];
- rows.forEach(r=>{
-  let line='';const lm=[];
-  for(const it of r.its.sort((a,b)=>a.x0-b.x0)){
-   const col=Math.round((it.x0-x0)/cw),pad=Math.max(line?1:0,col-line.length);
-   line+=' '.repeat(pad);for(let p=0;p<pad;p++)lm.push(null);
-   for(let k=0;k<it.text.length;k++)lm.push(it.chars[k]||null);
-   line+=it.text;
-  }
-  const t=line.trimEnd();text+=t+'\n';map.push(...lm.slice(0,t.length),null);
- });
- return {text,map};
+ rows.forEach(r=>{let line='';const lm=[];
+  for(const it of r.its.sort((a,b)=>a.x0-b.x0)){const col=Math.round((it.x0-x0)/cw),pad=Math.max(line?1:0,col-line.length);
+   line+=' '.repeat(pad);for(let p=0;p<pad;p++)lm.push(null);for(let k=0;k<it.text.length;k++)lm.push(it.chars[k]||null);line+=it.text;}
+  const t=line.trimEnd();text+=t+'\n';map.push(...lm.slice(0,t.length),null);});
+ const baseline=partners(horizontalRows(items)),tilted=partners(rows);
+ const associationRisk=[...tilted].some(([id,names])=>baseline.get(id)!==names);
+ return {text,map,associationRisk};
 }
 function disposeTensor(x){try{x?.dispose?.();}catch{}}
-async function recognize(canvas){
- const W=canvas.width,H=canvas.height,dw=Math.max(32,Math.round(W/32)*32),dh=Math.max(32,Math.round(H/32)*32);
+async function detect(canvas,limit){
+ const W=canvas.width,H=canvas.height,scale=Math.min(1,limit/Math.max(W,H)),dw=Math.max(32,Math.round(W*scale/32)*32),dh=Math.max(32,Math.round(H*scale/32)*32);
  const c=new OffscreenCanvas(dw,dh),cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(canvas,0,0,dw,dh);
  const input=new ort.Tensor('float32',chwBGR(cx.getImageData(0,0,dw,dh).data,dw,dh,D.mean,D.std,0,new Float32Array(3*dw*dh)),[1,3,dh,dw]);
  let outputs,boxes;
@@ -135,19 +155,28 @@ async function recognize(canvas){
   if(prob.length!==dw*dh)throw Error('Unexpected detector dimensions');
   boxes=components(prob,dw,dh,D.thresh).filter(b=>b.score>=D.boxThresh&&(b.x1-b.x0)>=D.minSide&&(b.y1-b.y0)>=D.minSide).map(b=>{
    const bw=b.x1-b.x0+1,bh=b.y1-b.y0+1,d=bw*bh*D.unclip/(2*(bw+bh));
-   return {x0:Math.max(0,(b.x0-d)*sx),y0:Math.max(0,(b.y0-d)*sy),x1:Math.min(W,(b.x1+1+d)*sx),y1:Math.min(H,(b.y1+1+d)*sy),detScore:b.score};
+   const dr=b.len*b.thick*D.unclip/(2*(b.len+b.thick));return {x0:Math.max(0,(b.x0-d)*sx),y0:Math.max(0,(b.y0-d)*sy),x1:Math.min(W,(b.x1+1+d)*sx),y1:Math.min(H,(b.y1+1+d)*sy),detScore:b.score,ang:Math.atan2(Math.sin(b.ang)*sy,Math.cos(b.ang)*sx),cx:(b.ux+.5)*sx,cy:(b.uy+.5)*sy,rw:(b.len+2*dr)*sx,rh:(b.thick+2*dr)*sy};
   });
  }finally{disposeTensor(input);if(outputs)Object.values(outputs).forEach(disposeTensor);c.width=c.height=1;}
+ return boxes;
+}
+async function recognize(canvas){
+ const W=canvas.width,H=canvas.height;
+ let boxes=await detect(canvas,1600);
+ // Keep full resolution for recognition. Retry detection for sparse or small print.
+ if(Math.max(W,H)>1600&&(boxes.length<4||boxes.some(b=>b.rw>3*b.rh&&b.rh*1600/Math.max(W,H)<12))){
+  boxes=await detect(canvas,2200);
+ }
  // Refuse pathological pages rather than allocating unbounded recognition buffers.
  if(boxes.length>3000)throw Error('Too many text regions');
- const order=boxes.map((b,i)=>({i,b,ratio:(b.x1-b.x0)/(b.y1-b.y0)})).sort((a,b)=>a.ratio-b.ratio),out=new Array(boxes.length);
+ const order=boxes.map((b,i)=>({i,b,ratio:Math.abs(b.ang)>0.0175?b.rw/b.rh:(b.x1-b.x0)/(b.y1-b.y0)})).sort((a,b)=>a.ratio-b.ratio),out=new Array(boxes.length);
  for(let k=0;k<order.length;k+=R.batch){
   const grp=order.slice(k,k+R.batch),Wm=Math.min(R.maxWidth,Math.ceil(R.height*Math.max(R.minWidth/R.height,...grp.map(g=>g.ratio))));
   const buf=new Float32Array(grp.length*3*R.height*Wm),widths=[];
   grp.forEach((g,n)=>{
    const w=Math.max(1,Math.min(Wm,Math.ceil(R.height*g.ratio)));widths.push(w);
    const cc=new OffscreenCanvas(w,R.height),c2=cc.getContext('2d',{willReadFrequently:true});
-   c2.drawImage(canvas,g.b.x0,g.b.y0,g.b.x1-g.b.x0,g.b.y1-g.b.y0,0,0,w,R.height);
+   if(Math.abs(g.b.ang)>0.0175){c2.fillStyle="#fff";c2.fillRect(0,0,w,R.height);c2.save();c2.scale(w/g.b.rw,R.height/g.b.rh);c2.translate(g.b.rw/2,g.b.rh/2);c2.rotate(-g.b.ang);c2.translate(-g.b.cx,-g.b.cy);c2.drawImage(canvas,0,0);c2.restore();}else c2.drawImage(canvas,g.b.x0,g.b.y0,g.b.x1-g.b.x0,g.b.y1-g.b.y0,0,0,w,R.height);
    chwBGR(c2.getImageData(0,0,w,R.height).data,w,R.height,[.5,.5,.5],[.5,.5,.5],n*3*R.height*Wm,buf,Wm);cc.width=cc.height=1;
   });
   const x=new ort.Tensor('float32',buf,[grp.length,3,R.height,Wm]);let result;
@@ -167,6 +196,14 @@ async function recognize(canvas){
     for(const gl of glyphs){
      const a=Math.min(gl.t0*step,widths[n]),b=Math.min((gl.t1+1)*step,widths[n]);
      const ch={ch:gl.ch,conf:gl.probs.reduce((a,b)=>a+b,0)/gl.probs.length,minConf:Math.min(...gl.probs),x0:g.b.x0+a*sc,x1:g.b.x0+b*sc,y0:g.b.y0,y1:g.b.y1};
+     // Map the rotated crop back to the photo before showing evidence.
+     if(Math.abs(g.b.ang)>0.0175){
+      const {ang,cx,cy,rw,rh}=g.b,cos=Math.cos(ang),sin=Math.sin(ang);
+      const u=((a+b)/2/widths[n]-.5)*rw,half=(b-a)*rw/(2*widths[n]);
+      const dx=half*cos+rh/2*Math.abs(sin),dy=half*Math.abs(sin)+rh/2*cos;
+      ch.x0=Math.max(0,cx+u*cos-dx);ch.x1=Math.min(W,cx+u*cos+dx);
+      ch.y0=Math.max(0,cy+u*sin-dy);ch.y1=Math.min(H,cy+u*sin+dy);
+     }
      for(let i=0;i<gl.ch.length;i++)outChars.push(ch);
     }
     const conf=glyphs.length?glyphs.reduce((a,gl)=>a+gl.probs[0],0)/glyphs.length:0;
