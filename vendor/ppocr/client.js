@@ -25,6 +25,18 @@
  }
  function workerFor(run){const w=new Worker(new URL('vendor/ppocr/worker.js',document.baseURI));run.nativeWorker=w;return w;}
  function finish(run){stopOCR(run);if(activeScan===run)activeScan=null;busy=false;drawPhotos();$('progress').hidden=true;$('ocrDownloadProgress').hidden=true;}
+ // A legacy controller may answer the Tesseract version query while lacking the advanced app shell.
+ function currentDualOfflineWorker(){
+  const worker=navigator.serviceWorker?.controller;
+  if(!worker||typeof MessageChannel==='undefined')return Promise.resolve(false);
+  return new Promise(resolve=>{
+   const channel=new MessageChannel();let timer;
+   const finish=ok=>{clearTimeout(timer);channel.port1.close();resolve(ok);};
+   timer=setTimeout(()=>finish(false),1500);
+   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha2');
+   try{worker.postMessage({type:'BILLOCATE_OFFLINE_VERSION'},[channel.port2]);}catch{finish(false);}
+  });
+ }
  $('prepareOCR').onclick=async()=>{
   if(busy||cropSession||!consentOCR())return;
   const run=start(),signal=run.controller.signal;
@@ -44,7 +56,7 @@
     backup=run.cached===true;
    }catch(e){backupError=true;}
    verifyOCRAbort(signal);
-   controlled=await currentOfflineWorker();verifyOCRAbort(signal);
+   controlled=await currentDualOfflineWorker();verifyOCRAbort(signal);
    if(advanced&&backup&&controlled)msg('Escaneo sin conexión preparado: motor avanzado y respaldo. El navegador puede borrar la caché.','Offline scanning ready: advanced and backup engines. Your browser may clear the cache.');
    else if(!controlled&&(advanced||backup))msg('Recursos guardados. Abre la app de nuevo con internet antes de escanear sin conexión.','Resources saved. Reopen the app online before scanning offline.');
    else if(advanced)msg('Escaneo avanzado guardado, pero el respaldo sin conexión no está disponible. Reintenta la preparación.','Advanced scanning saved, but offline backup is unavailable. Retry preparation.');

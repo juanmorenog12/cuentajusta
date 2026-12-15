@@ -11,7 +11,7 @@ function appNavigation(req){
 }
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith(PREFIX)&&key!==CACHE)await caches.delete(key);await self.clients.claim();})()));
-self.addEventListener('message',event=>{if(event.data?.type==='CJ_OCR_VERSION'&&event.ports?.[0])event.ports[0].postMessage('6.0.1-core6.0.0-lang1.0.0');});
+self.addEventListener('message',event=>{if(event.data?.type==='CJ_OCR_VERSION'&&event.ports?.[0])event.ports[0].postMessage('6.0.1-core6.0.0-lang1.0.0');if(event.data?.type==='BILLOCATE_OFFLINE_VERSION'&&event.ports?.[0])event.ports[0].postMessage('billocate-offline-v0.20-alpha2');});
 self.addEventListener('fetch',event=>{
  const req=event.request,nav=appNavigation(req);
  if(req.method==='GET'&&req.url===OCR_SCRIPT){event.respondWith((async()=>{const c=await caches.open(OCR_CACHE);return await c.match(req)||fetch(req);})());return;}
