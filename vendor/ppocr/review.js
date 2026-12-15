@@ -1,0 +1,207 @@
+// Smart Review: in-memory field verification, independent of financial reconciliation.
+const BillocateReview=(()=>{
+ 'use strict';
+ const THRESHOLD=.90; // Experimental signal, not a calibrated probability of correctness.
+ const baseParse=parseReceipt,baseApply=applyReceipt,baseRender=render,baseDraft=draftSnapshot,baseValid=validDraft;
+ const baseRestore=$('restoreDraft').onclick,baseClear=BillocateEvidence.clear;
+ const tr=(es,en)=>document.documentElement.lang==='en'?en:es;
+ let state=null,scanCandidate=false;
+ const markScan=()=>{scanCandidate=true;};
+ const clearScan=()=>{scanCandidate=false;};
+ function makeState(p,bundle,restored=false){
+  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired};
+  let offset=0;
+  if(p){
+   p.items.forEach((row,i)=>{
+    const key='g'+(++s.next),members=items.slice(offset,offset+row.qty);offset+=row.qty;
+    s.groups.set(key,{name:row.name,priceTrace:p.sourceTrace?.items[i]?.price,quantityTrace:p.sourceTrace?.items[i]?.quantity});
+    members.forEach(it=>s.itemGroups.set(it.id,key));
+   });
+   fees.forEach((fee,i)=>{const key='f'+(++s.next);s.feeKeys.set(fee,key);s.feeTrace.set(key,p.sourceTrace?.fees[i]);});
+   for(const [id,k] of [['tax','tax'],['tip','tip'],['printedSub','sub'],['printedTotal','total']])s.refTrace.set(id,p.sourceTrace?.[k]);
+  }
+  return s;
+ }
+ function amount(fn){try{return fn();}catch{return null;}}
+ function signature(v){return JSON.stringify(v);}
+ function evidence(trace){
+  if(!state?.bundle||!trace?.direct)return [];
+  const ranges=trace.tokens||trace.records?.map(r=>r.token)||[];
+  if(!ranges.length||ranges.some(r=>!r))return [];
+  const spans=ranges.map(r=>BillocateEvidence.span(state.bundle,r.start,r.end));
+  return spans.every(Boolean)?spans:[];
+ }
+ function itemMembers(key){return items.filter(it=>state.itemGroups.get(it.id)===key);}
+ function groupPrice(key,value){
+  const members=itemMembers(key),weights=members.map(it=>it.qty);
+  const values=allocate(cents(value),weights);
+  members.forEach((it,i)=>it.price=dec(values[i]));drawItems();
+ }
+ function groupQuantity(key,value){
+  if(!/^\d+$/.test(String(value).trim())||Number(value)<1||Number(value)>30)throw Error(tr('Introduce entre 1 y 30 unidades.','Enter 1 to 30 units.'));
+  const qty=Number(value),members=itemMembers(key),before=members.reduce((n,it)=>n+it.qty,0);
+  if(qty===before)return;
+  const total=members.reduce((n,it)=>n+cents(it.price),0);
+  if(members.some(it=>it.assigned.length)&&!confirm(tr('Cambiar las unidades quitará las asignaciones de este producto. ¿Continuar?','Changing units clears this item’s assignments. Continue?')))throw Error(tr('Cambio cancelado.','Change cancelled.'));
+  const pos=items.indexOf(members[0]),name=state.groups.get(key).name;
+  const replacement=allocate(total,Array(qty).fill(1)).map((v,i)=>({id:nextId++,name:qty===1?name:name+' ('+(i+1)+'/'+qty+')',price:dec(v),qty:1,assigned:[]}));
+  const ids=new Set(members.map(it=>it.id));items=items.filter(it=>!ids.has(it.id));items.splice(pos,0,...replacement);
+  replacement.forEach(it=>state.itemGroups.set(it.id,key));drawItems();
+ }
+ function descriptors(){
+  const s=state,list=[],members=new Map();
+  for(const it of items){
+   let key=s.itemGroups.get(it.id);
+   if(!key){key='g'+(++s.next);s.itemGroups.set(it.id,key);s.groups.set(key,{name:it.name});}
+   if(!members.has(key))members.set(key,[]);members.get(key).push(it);
+  }
+  for(const [key,group] of members){
+   const g=s.groups.get(key),label=group.length===1?group[0].name:g.name,identity=group.map(it=>[it.id,it.name,it.qty]);
+   const qty=group.reduce((n,it)=>n+it.qty,0),price=amount(()=>group.reduce((n,it)=>n+cents(it.price),0));
+   list.push({key:key+'-price',label:label+' · '+tr('Importe de la línea','Line amount'),value:price,kind:'money',trace:g.priceTrace,sig:signature([identity,group.map(it=>it.price)]),set:v=>groupPrice(key,v)});
+   list.push({key:key+'-qty',label:label+' · '+tr('Cantidad','Quantity'),value:qty,kind:'quantity',trace:g.quantityTrace,sig:signature(identity),set:v=>groupQuantity(key,v)});
+  }
+  const sub=amount(()=>chargeSubtotal());
+  for(const [id,label] of [['tax',tr('Impuestos','Tax')],['tip',tr('Propina','Tip')]]){
+   const value=amount(()=>{if(chargeMode(id)==='percent'&&sub===null)throw Error('subtotal');return readCharge(id,sub??0);});
+   list.push({key:id,label,value,kind:'money',trace:s.refTrace.get(id),sig:signature([chargeMode(id),$(id).value,value]),set:v=>{const n=cents(v);setChargeMode(id,'fixed');$(id).value=dec(n);setMessage(id+'Notice','');}});
+  }
+  const enabled=$('hasFees').value==='yes',activeFees=enabled?fees:[];
+  for(const fee of activeFees){
+   let key=s.feeKeys.get(fee);if(!key){key='f'+(++s.next);s.feeKeys.set(fee,key);}
+   const value=amount(()=>{if(fee.type==='percent'&&sub===null)throw Error('subtotal');return fee.type==='percent'?percent(sub,cents(fee.value,true)):cents(fee.value,true);});
+   list.push({key,label:fee.name||tr('Cargo o descuento','Charge or discount'),value,kind:'signed',trace:s.feeTrace.get(key),sig:signature([fee.name,fee.type,fee.value,value]),set:v=>{const n=cents(v,true);fee.value=dec(n);fee.type='fixed';fee.globalConfirmed=false;normalizeFeeDecision(fee,true);drawFees();}});
+  }
+  for(const [id,label] of [['printedSub',tr('Subtotal impreso','Printed subtotal')],['printedTotal',tr('Total pagado','Paid total')]]){
+   const raw=$(id).value.trim(),value=raw?amount(()=>cents(raw)):null;
+   list.push({key:id,label,value,kind:'money',trace:s.refTrace.get(id),sig:signature(raw),optional:id==='printedSub'&&!raw,set:v=>{const n=cents(v);$(id).value=dec(n);$('missingTotalsAck').checked=false;$('amountAmbiguityAck').checked=false;}});
+  }
+  const structural=signature([Array.from(members.keys()),enabled,activeFees.map(f=>s.feeKeys.get(f))]);
+  if(s.structure===null)s.structure=structural;
+  if(structural!==s.structure||s.fields.has('structure'))list.push({key:'structure',label:tr('Productos o cargos añadidos/eliminados','Items or charges added/removed'),value:0,kind:'structure',sig:structural});
+  return list;
+ }
+ function refresh(){
+  if(!state)return [];
+  const desc=descriptors(),next=new Map();
+  for(const d of desc){
+   let field=state.fields.get(d.key);
+   if(!field){
+    const spans=evidence(d.trace);
+    const direct=spans.length>0&&d.trace.value===d.value;
+    field={sig:d.sig,spans:direct?spans:[],status:!state.force&&!state.restored&&direct&&spans.every(x=>x.minConf>=THRESHOLD)&&d.value!==null?'clear':'pending',editing:false,draft:'',error:''};
+   }else if(field.sig!==d.sig){
+    field={sig:d.sig,spans:[],status:'pending',editing:false,draft:'',error:''};
+   }
+   if(d.value===null&&!d.optional)field.status='pending';
+   next.set(d.key,field);
+  }
+  state.fields=next;
+  return desc;
+ }
+ function pendingCount(){return [...(state?.fields.values()||[])].filter(f=>f.status==='pending').length;}
+ function confirmed(d,field){
+  if(d.value===null&&!d.optional)return;
+  field.status='confirmed';field.editing=false;field.error='';invalidate();
+ }
+ function correction(d,field){
+  try{
+   d.set(field.draft);
+   // A correction can change other fields too. Only the explicitly edited field is confirmed.
+   const fresh=refresh().find(x=>x.key===d.key);
+   if(!fresh||fresh.value===null&&!fresh.optional)throw Error(tr('Importe no válido.','Invalid amount.'));
+   const current=state.fields.get(d.key);current.status='confirmed';current.editing=false;current.error='';
+   invalidate();
+  }catch(e){field.error=e.message||String(e);render();}
+ }
+ async function cropPreview(span,host,bundle){
+  try{
+   const photo=bundle.photos.find(p=>p.photoIndex===span.photoIndex);
+   if(!photo?.file)return;
+   const im=await decodePhoto(photo.file);
+   if(!host.isConnected||state?.bundle!==bundle)return;
+   if(im.naturalWidth!==photo.width||im.naturalHeight!==photo.height)return;
+   const pad=Math.max(10,(span.y1-span.y0)*.6),x=Math.max(0,span.x0-pad),y=Math.max(0,span.y0-pad),w=Math.min(photo.width-x,span.x1-span.x0+pad*2),h=Math.min(photo.height-y,span.y1-span.y0+pad*2);
+   if(w<=0||h<=0)return;
+   const c=document.createElement('canvas'),scale=Math.min(3,640/w,240/h);c.width=Math.max(1,Math.round(w*scale));c.height=Math.max(1,Math.round(h*scale));
+   const ctx=c.getContext('2d');if(!ctx)return;
+   ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,x,y,w,h,0,0,c.width,c.height);
+   ctx.strokeStyle='#d97706';ctx.lineWidth=2;ctx.strokeRect((span.x0-x)*scale,(span.y0-y)*scale,(span.x1-span.x0)*scale,(span.y1-span.y0)*scale);
+   c.setAttribute('role','img');c.setAttribute('aria-label',tr('Fragmento de la fotografía original','Original photo excerpt'));host.append(c);
+  }catch{} // An unavailable preview never marks a field verified.
+ }
+ function show(desc){
+  const host=$('smartReview');host.replaceChildren();host.hidden=!state;if(!state)return;
+  const pending=pendingCount();
+  host.append(el('h3',{},tr('Revisión inteligente','Smart Review')),el('p',{class:pending?'warn':'good'},pending?tr(pending+' datos pendientes de verificar.',pending+' fields need review.'):tr('No quedan alertas individuales. Comprueba la conciliación y el recibo original.','No individual alerts remain. Check reconciliation and the original receipt.')));
+  host.append(el('p',{class:'hint'},tr('El verde indica confirmación del usuario. Una lectura sin alertas no garantiza exactitud.','Green means user confirmation. An unflagged reading is not proof of accuracy.')));
+  // Keep clear fields accessible without making the main review unnecessarily long.
+  const clear=el('details',{class:'smart-clear'});clear.append(el('summary',{},tr('Ver datos sin alertas','View unflagged fields')));
+  for(const d of desc){
+   const f=state.fields.get(d.key),box=el('div',{class:'smart-field',id:'smart-'+d.key,'data-state':f.status});
+   const val=d.kind==='structure'?'':d.value===null?tr('No disponible','Unavailable'):d.kind==='quantity'?String(d.value):money(d.value);
+   box.append(el('strong',{},d.label),el('span',{class:'smart-value'},val));
+   box.append(el('small',{},f.status==='confirmed'?tr('Verificado por ti','Verified by you'):f.status==='clear'?tr('Sin alertas de lectura','No reading alerts'):tr('Comprueba este dato en la factura original.','Check this field against the original receipt.')));
+   if(f.spans.length&&state.bundle&&f.status==='pending'){
+    // Decode only on demand, not every render, and keep image fragments in memory.
+    const preview=btn(tr('Ver fragmento de la factura','View receipt excerpt'),()=>{preview.disabled=true;for(const span of f.spans)cropPreview(span,previewHost,state.bundle);});
+    const previewHost=el('div',{class:'smart-previews'});box.append(preview,previewHost);
+   }
+   const row=el('div',{class:'smart-actions'});
+   if(f.editing){
+    const inp=input(f.draft,tr('Valor correcto','Correct value'),d.kind==='quantity'?'numeric':'decimal');
+    inp.oninput=()=>{f.draft=inp.value;};row.append(inp,btn(tr('Confirmar cambio','Confirm change'),()=>correction(d,f)),btn(tr('Cancelar','Cancel'),()=>{f.editing=false;f.error='';render();}));
+    if(f.error)box.append(el('p',{class:'bad'},f.error));
+   }else if(f.status==='pending'){
+    const yes=btn(d.optional?tr('No figura en la factura','Not printed'):tr('Correcto','Correct'),()=>confirmed(d,f));yes.className='smart-yes';yes.disabled=d.value===null&&!d.optional;
+    row.append(yes);
+    if(d.set){const no=btn(tr('Incorrecto','Incorrect'),()=>{f.editing=true;f.draft=d.value===null?'':d.kind==='quantity'?String(d.value):dec(d.value);render();});no.className='smart-no';row.append(no);}
+   }else{
+    row.append(btn(f.status==='clear'?tr('Verificar','Verify'):tr('Revisar de nuevo','Review again'),()=>{f.status='pending';invalidate();}));
+   }
+   box.append(row);(f.status==='clear'?clear:host).append(box);
+  }
+  if(desc.some(d=>state.fields.get(d.key).status==='clear'))host.append(clear);
+ }
+ parseReceipt=function(text,forced=null,withTrace=false){return baseParse(text,forced,withTrace||scanCandidate||!!BillocateEvidence.get(text));};
+ applyReceipt=function(p){
+  const active=scanCandidate||!!BillocateEvidence.get($('raw').value),bundle=BillocateEvidence.get($('raw').value);
+  state=null;baseApply(p);
+  if(active){
+   state=makeState(p,bundle);refresh();invalidate();
+  }
+ };
+ render=function(){
+  if(!state){$('smartReview').hidden=true;$('smartReview').replaceChildren();return baseRender();}
+  let desc;
+  try{desc=refresh();}catch(e){
+   $('reviewed').checked=false;baseRender();$('reviewed').disabled=true;
+   $('smartReview').hidden=false;$('smartReview').replaceChildren(el('p',{class:'bad'},tr('No se pudo completar la revisión. Revisa los datos o vuelve a importar.','Review could not be completed. Check the data or import again.')));return;
+  }
+  const pending=pendingCount();
+  if(pending)$('reviewed').checked=false;
+  baseRender();
+  if(pending){
+   $('reviewed').disabled=true;$('checks').append(el('p',{class:'bad'},tr('Completa la revisión inteligente antes de confirmar.','Complete Smart Review before confirming.')));
+  }
+  show(desc);
+ };
+ draftSnapshot=function(){return {...baseDraft(),...(state?{smartReviewRequired:true}:{})};};
+ validDraft=function(d){return baseValid(d)&&(d.smartReviewRequired===undefined||typeof d.smartReviewRequired==='boolean');};
+ $('restoreDraft').onclick=()=>{
+  let required=false;try{required=JSON.parse(localStorage.getItem(DRAFT_KEY))?.smartReviewRequired===true;}catch{}
+  const before=items;baseRestore();
+  if(items!==before){state=required?makeState(null,null,true):null;scanCandidate=false;BillocateEvidence.clear();invalidate();}
+ };
+ BillocateEvidence.clear=function(){
+  baseClear();
+  if(state?.bundle){
+   state.bundle=null;
+   for(const f of state.fields.values()){if(f.spans.length){f.spans=[];f.status='pending';f.editing=false;}}
+   invalidate();
+  }
+ };
+ // A manually loaded example is not a scanned receipt. Manual editing of scanned text remains reviewable.
+ const example=$('example').onclick;$('example').onclick=()=>{clearScan();BillocateEvidence.clear();example();};
+ return {markScan,clearScan,pendingCount};
+})();

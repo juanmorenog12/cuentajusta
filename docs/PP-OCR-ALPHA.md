@@ -29,3 +29,6 @@ The worker evidence is now aligned to the exact merged text (including trimming,
 
 ## Alpha 5 — parser provenance
 Optional `parseReceipt(text, forced, true)` returns non-enumerable `sourceTrace` with input offsets for recognized fields. It tracks actual source rows including joined price lines; direct amount tokens are supplied only when the final parsed value agrees with the unambiguous source. Multiple tax/tip entries carry distinct records. Inferred/changed fields do not receive direct evidence. Quantity tokens are conservative; missing evidence is not confirmation. The existing app does not yet enable Smart Review. Run `node tests/ppocr-provenance.cjs`.
+
+## Alpha 6 — Smart Review
+Advanced scans and technical fallback imports now require field-level review when evidence is missing or below the experimental 0.90 threshold. Confirm or correct line totals, quantities, tax, tip, charges and printed references. Corrections never change unrelated reference totals. Quantity changes clear assignments for that group only with explicit consent. Changes invalidate affected confirmations; restored drafts require new review without storing photos, confidence maps or confirmations. Financial reconciliation, assignment and original-receipt checks still apply. Browser and mobile validation and blind threshold calibration remain required.

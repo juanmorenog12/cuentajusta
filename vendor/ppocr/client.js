@@ -36,7 +36,7 @@
    const channel=new MessageChannel();let timer;
    const finish=ok=>{clearTimeout(timer);channel.port1.close();resolve(ok);};
    timer=setTimeout(()=>finish(false),1500);
-   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha5');
+   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha6');
    try{worker.postMessage({type:'BILLOCATE_OFFLINE_VERSION'},[channel.port2]);}catch{finish(false);}
   });
  }
@@ -96,7 +96,7 @@
    verifyOCRAbort(signal);
    const texts=completed.map(x=>x.text),joined=mergeReceiptPages(texts);mergeOriginal=joined.original;
    BillocateEvidence.save(BillocateEvidence.merge(completed,joined.text,orderReceiptPages(texts).pages));
-   $('raw').value=joined.text;$('rawDetails').open=true;
+   $('raw').value=joined.text;$('rawDetails').open=true;BillocateReview.markScan();
    $('mergeNotes').replaceChildren();
    if(batch.length>1){
     $('mergeAudit').hidden=false;$('mergeAudit').open=!!(joined.warnings.length||joined.removed.length);
@@ -105,16 +105,16 @@
     joined.removed.forEach(r=>{const d=el('details');d.append(localMessageNode('summary',{},'Foto '+r.page+': '+r.lines.length+' línea(s) coincidentes omitidas'));r.lines.forEach(l=>d.append(el('div',{},l)));$('mergeNotes').append(d);});
    }
    // Evidence is tied to the exact merged text and decoded original photos, in memory only.
-   // Field-level Smart Review remains a separate step.
+   // Smart Review uses the exact merged text on explicit import.
    // Requiring explicit import avoids silently replacing an existing bill during this alpha.
    if(completed.some(x=>!x.text.trim()))msg('Al menos una foto no produjo texto. Corrige o vuelve a escanear antes de importar.','At least one photo produced no text. Correct it or scan again before importing.');
-   else msg('Escaneo avanzado experimental completado. Revisa todos los datos del texto y pulsa Importar; todavía no hay revisión inteligente.','Experimental advanced scan complete. Review all text and press Import; smart review is not available yet.');
+   else msg('Escaneo avanzado experimental completado. Pulsa Interpretar texto para revisar los datos dudosos.','Experimental advanced scan complete. Select Parse text to review uncertain fields.');
   }catch(e){
    BillocateEvidence.clear();
    if(run.cancelled||signal.aborted)msg('Escaneo cancelado. No se modificó la cuenta.','Scan cancelled. The bill was not changed.');
    else{fallback=true;integrityFailure=String(e.message).includes('asset integrity');}
   }finally{finish(run);}
   // Backup is used only on a technical error, never because recognized totals fail to reconcile.
-  if(fallback){await legacyScan();appendMessage('scanStatus',integrityFailure?(en()?' Advanced asset integrity failed; backup engine selected.':' Falló la integridad del motor avanzado; se seleccionó el motor de respaldo.'):(en()?' Advanced scanning unavailable; backup engine selected.':' Escaneo avanzado no disponible; se seleccionó el motor de respaldo.'));}
+  if(fallback){BillocateReview.markScan();await legacyScan();appendMessage('scanStatus',integrityFailure?(en()?' Advanced asset integrity failed; backup engine selected.':' Falló la integridad del motor avanzado; se seleccionó el motor de respaldo.'):(en()?' Advanced scanning unavailable; backup engine selected.':' Escaneo avanzado no disponible; se seleccionó el motor de respaldo.'));}
  };
 })();

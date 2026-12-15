@@ -1,3 +1,9 @@
+# v0.20 alpha 6 — Smart Review controls
+
+- Add field-level confirmation/correction and original photo excerpts for uncertain OCR readings.
+- Invalidate changed fields and require fresh review after restoring scanned drafts. Preserve independent financial reconciliation and exact-cent allocation.
+- Add offline app-shell entry and update documentation. Browser audit and calibration remain release gates.
+
 # v0.20 alpha 5 — parser source provenance
 
 - Track optional per-field source ranges without changing parser output or financial arithmetic. Conservative amount/quantity evidence, repeated amounts distinguished by source position.
