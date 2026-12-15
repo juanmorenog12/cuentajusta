@@ -92,6 +92,7 @@ Object.assign(I18N_DICT,{"Importe ambiguo OCR: ":"Ambiguous OCR amount: ","No se
 Object.assign(I18N_DICT,{"Personas seleccionadas · por igual":"Selected people · equally","Personas seleccionadas · según consumo":"Selected people · by consumption","Elegir reparto del cargo":"Choose charge allocation","Confirma a quién corresponde este cargo o descuento.":"Confirm who this charge or discount belongs to.","Confirmo que este descuento corresponde a toda la mesa.":"I confirm this discount applies to the whole table.","Persona del cargo o descuento":"Charge or discount recipient","Personas del cargo o descuento":"Charge or discount recipients","La persona seleccionada fue eliminada. Elige otra persona.":"The selected person was removed. Choose another person."});
 Object.assign(I18N_DICT,{'Posible cantidad en subtotal o total: la coincidencia matemática no confirma el formato.':'Possible quantity in subtotal or total: matching arithmetic does not confirm the format.',' coincide provisionalmente: ':' provisionally matches: '});
 Object.assign(I18N_DICT,{"Cancelar escaneo":"Cancel scan","Escaneo cancelado.":"Scan cancelled.","Escaneo cancelado. No se modificó la cuenta.":"Scan cancelled. The bill was not changed.","Se agotó el tiempo de espera del OCR.":"OCR timed out.","No se pudo verificar o descargar el motor OCR.":"Could not verify or download the OCR engine.","El navegador no permite verificar la integridad del OCR.":"This browser cannot verify OCR integrity.","No se pudo controlar la inicialización del OCR.":"Could not control OCR initialization."});
+Object.assign(I18N_DICT,{'Importe de producto inválido.':'Invalid item amount.','No se pudo equilibrar el redondeo de productos.':'Could not balance item rounding.'});
 let appLanguage='es';
 try{if(localStorage.getItem('cuenta-justa-language')==='en')appLanguage='en';}catch{}
 function T(es){return appLanguage==='en'?(I18N_DICT[es]??es):es;}
@@ -726,6 +727,61 @@ function changeChargeMode(id,mode){
  }catch(e){setMessage(notice,e.message);}
 }
 // Retain each charge's exact cent total and its individual floor/ceiling quota.
+// Joint rounding of shared products. Each row has an exact cent total and
+// each participant receives floor/ceil of their total rational consumption.
+// Integral max-flow rounds the fractional row/person incidence matrix.
+function fairItemShares(prices,members,n){
+ const rows=prices.map(()=>Array(n).fill(0)),gcd=(a,b)=>b?gcd(b,a%b):a;
+ let D=1n;
+ for(const ids of members){const k=BigInt(ids.length);if(k)D=D/gcd(D,k)*k;}
+ const fraction=Array(n).fill(0n),remainders=[],m=prices.length;
+ for(let i=0;i<m;i++){
+  const ids=members[i],k=ids.length;if(!k)continue;
+  const amount=prices[i];if(!Number.isSafeInteger(amount)||amount<0)throw Error('Importe de producto inválido.');
+  const floor=Math.floor(amount/k),r=amount%k;
+  for(const j of ids){rows[i][j]=floor;fraction[j]+=BigInt(r)*(D/BigInt(k));}
+  if(r)remainders.push({i,ids,r});
+ }
+ if(!remainders.length)return rows;
+ const R=remainders.length,S=R+n,T=S+1,graph=Array.from({length:T+1},()=>[]);
+ function edge(a,b,cap){const f={to:b,cap,rev:graph[b].length},back={to:a,cap:0,rev:graph[a].length};graph[a].push(f);graph[b].push(back);return f;}
+ const links=[];
+ for(let i=0;i<R;i++){
+  const row=remainders[i];edge(S,i,row.r);
+  // Stable cyclic order avoids always favouring the first position in ties.
+  const ids=row.ids.slice(),shift=row.i%ids.length;
+  for(const j of [...ids.slice(shift),...ids.slice(0,shift)])links.push({i:row.i,j,e:edge(i,R+j,1)});
+ }
+ const floors=fraction.map(x=>Number(x/D)),ceil=fraction.map((x,j)=>floors[j]+Number(x%D!==0n)),sinks=floors.map((v,j)=>edge(R+j,T,v));
+ function flow(){
+  let total=0;
+  for(;;){
+   const level=Array(T+1).fill(-1),queue=[S];level[S]=0;
+   for(let k=0;k<queue.length;k++){const u=queue[k];for(const e of graph[u])if(e.cap>0&&level[e.to]<0){level[e.to]=level[u]+1;queue.push(e.to);}}
+   if(level[T]<0)return total;
+   const next=Array(T+1).fill(0);
+   function push(u,f){
+    if(u===T)return f;
+    for(;next[u]<graph[u].length;next[u]++){
+     const e=graph[u][next[u]];if(e.cap<=0||level[e.to]!==level[u]+1)continue;
+     const sent=push(e.to,Math.min(f,e.cap));if(sent){e.cap-=sent;graph[e.to][e.rev].cap+=sent;return sent;}
+    }
+    return 0;
+   }
+   let sent;while((sent=push(S,Number.MAX_SAFE_INTEGER)))total+=sent;
+  }
+ }
+ const required=remainders.reduce((a,b)=>a+b.r,0),minimum=floors.reduce((a,b)=>a+b,0);
+ let sent=flow();if(sent!==minimum)throw Error('No se pudo equilibrar el redondeo de productos.');
+ for(let j=0;j<n;j++)sinks[j].cap+=ceil[j]-floors[j];
+ sent+=flow();if(sent!==required)throw Error('No se pudo equilibrar el redondeo de productos.');
+ for(const {i,j,e} of links)if(e.cap===0)rows[i][j]++;
+ return rows;
+}
+function assignedItemShares(prices=items.map(it=>cents(it.price))){
+ const index=new Map(people.map((p,i)=>[p.id,i]));
+ return fairItemShares(prices,items.map(it=>[...new Set(it.assigned)].filter(id=>index.has(id)).map(id=>index.get(id)).sort((a,b)=>a-b)),people.length);
+}
 function balancedCharges(weights,charges){
  const n=weights.length,ones=weights.map(()=>1),sub=weights.reduce((a,b)=>a+b,0);
  const rows=charges.map(c=>allocate(c.amount,c.mode==='equal'?ones:weights));
@@ -770,10 +826,10 @@ function balancedCharges(weights,charges){
  }
  return rows;
 }
-function compute(){let prices=items.map(x=>cents(x.price)),sub=prices.reduce((a,b)=>a+b,0),tax=readCharge('tax',sub),tip=readCharge('tip',sub),fs=$('hasFees').value==='yes'?fees.map((f,i)=>({name:f.name||T('Cargo ')+(i+1),amount:f.type==='percent'?percent(sub,cents(f.value,true)):cents(f.value,true),mode:f.mode,individual:!!f.individual,personId:f.personId??null,personIds:[...(f.personIds||[])],globalConfirmed:f.globalConfirmed===true})):[],total=sub+tax+tip+fs.reduce((a,f)=>a+f.amount,0);if(total<0)throw Error('El descuento supera el total.');let weights=people.map(()=>0),missing=0;items.forEach((it,i)=>{let w=people.map(p=>it.assigned.includes(p.id)?1:0);if(!w.some(Boolean)){missing++;return;}allocate(prices[i],w).forEach((v,j)=>weights[j]+=v)});let vals=null,allocations=null;if(!missing&&items.length){if(fs.some(f=>f.mode==='pending'||(f.mode==='person'&&!people.some(p=>p.id===f.personId))||(['group','group-proportional'].includes(f.mode)&&(!f.personIds.length||f.personIds.some(id=>!people.some(p=>p.id===id))))||(f.individual&&['equal','proportional'].includes(f.mode)&&!f.globalConfirmed)||(f.amount<0&&requiresDiscountDecision(f.name)&&!f.individual)))throw Error('Resuelve los descuentos individuales antes de confirmar.');const charges=[{amount:tax,mode:'proportional'},{amount:tip,mode:$('tipMode').value},...fs],global=charges.filter(f=>!['person','group','group-proportional'].includes(f.mode)),shared=balancedCharges(weights,global);let k=0;allocations=charges.map(f=>f.mode==='person'?people.map(p=>p.id===f.personId?f.amount:0):['group','group-proportional'].includes(f.mode)?allocate(f.amount,people.map((p,i)=>f.personIds.includes(p.id)?(f.mode==='group-proportional'?weights[i]:1):0)):shared[k++]);vals=weights.map((x,i)=>x+allocations.reduce((s,v)=>s+v[i],0));if(vals.some(x=>x<0))throw Error('Un descuento produce un importe individual negativo. Revisa su reparto.');}return {sub,tax,tip,fs,total,weights,vals,missing,allocations};}
+function compute(){let prices=items.map(x=>cents(x.price)),sub=prices.reduce((a,b)=>a+b,0),tax=readCharge('tax',sub),tip=readCharge('tip',sub),fs=$('hasFees').value==='yes'?fees.map((f,i)=>({name:f.name||T('Cargo ')+(i+1),amount:f.type==='percent'?percent(sub,cents(f.value,true)):cents(f.value,true),mode:f.mode,individual:!!f.individual,personId:f.personId??null,personIds:[...(f.personIds||[])],globalConfirmed:f.globalConfirmed===true})):[],total=sub+tax+tip+fs.reduce((a,f)=>a+f.amount,0);if(total<0)throw Error('El descuento supera el total.');let weights=people.map(()=>0),missing=0;const itemShares=assignedItemShares(prices);items.forEach((it,i)=>{if(!people.some(p=>it.assigned.includes(p.id))){missing++;return;}itemShares[i].forEach((v,j)=>weights[j]+=v)});let vals=null,allocations=null;if(!missing&&items.length){if(fs.some(f=>f.mode==='pending'||(f.mode==='person'&&!people.some(p=>p.id===f.personId))||(['group','group-proportional'].includes(f.mode)&&(!f.personIds.length||f.personIds.some(id=>!people.some(p=>p.id===id))))||(f.individual&&['equal','proportional'].includes(f.mode)&&!f.globalConfirmed)||(f.amount<0&&requiresDiscountDecision(f.name)&&!f.individual)))throw Error('Resuelve los descuentos individuales antes de confirmar.');const charges=[{amount:tax,mode:'proportional'},{amount:tip,mode:$('tipMode').value},...fs],global=charges.filter(f=>!['person','group','group-proportional'].includes(f.mode)),shared=balancedCharges(weights,global);let k=0;allocations=charges.map(f=>f.mode==='person'?people.map(p=>p.id===f.personId?f.amount:0):['group','group-proportional'].includes(f.mode)?allocate(f.amount,people.map((p,i)=>f.personIds.includes(p.id)?(f.mode==='group-proportional'?weights[i]:1):0)):shared[k++]);vals=weights.map((x,i)=>x+allocations.reduce((s,v)=>s+v[i],0));if(vals.some(x=>x<0))throw Error('Un descuento produce un importe individual negativo. Revisa su reparto.');}return {sub,tax,tip,fs,total,weights,vals,missing,allocations,itemShares};}
 function line(parent,name,value,cls=''){let d=el('div',{class:'line '+cls});d.append(el('span',{},name),el('span',{},money(value)));parent.append(d)}
 function buildDetailedShare(c,names){
- const itemShares=items.map(it=>allocate(cents(it.price),people.map(p=>it.assigned.includes(p.id)?1:0)));
+ const itemShares=c.itemShares;
  const [taxShares,tipShares,...chargeShares]=c.allocations;
  const blocks=names.map((name,i)=>{
   const rows=[name];
@@ -799,10 +855,11 @@ function buildDetailedShare(c,names){
 }
 function liveConsumption(){
  const values=people.map(()=>0);let pending=0,assigned=0;
- for(const it of items){
-  const amount=cents(it.price),w=people.map(p=>it.assigned.includes(p.id)?1:0);
-  if(w.some(Boolean)){assigned++;allocate(amount,w).forEach((v,i)=>values[i]+=v);}
-  else pending+=amount;
+ const prices=items.map(it=>cents(it.price)),shares=assignedItemShares(prices);
+ for(let j=0;j<items.length;j++){
+  const it=items[j];
+  if(people.some(p=>it.assigned.includes(p.id))){assigned++;shares[j].forEach((v,i)=>values[i]+=v);}
+  else pending+=prices[j];
  }
  return {values,pending,assigned,count:items.length};
 }
