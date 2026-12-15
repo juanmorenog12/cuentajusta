@@ -1,0 +1,25 @@
+name: Verify v0.18 on real Chromium
+on:
+  push:
+    branches: ['qa/v0.18-browser']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Node tests and integrity
+        run: |
+          node --version
+          node tests/regression.cjs
+          node tests/audit-corpus.cjs
+          node tests/ocr-lifecycle.cjs
+          node tests/ocr-assets.cjs
+      - name: Browser smoke
+        run: |
+          google-chrome --version
+          CHROME_BIN=google-chrome node tests/ocr-browser.cjs
