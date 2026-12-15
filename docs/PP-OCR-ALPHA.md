@@ -26,3 +26,6 @@ Offline preparation now attempts both engines sequentially under one cancellable
 
 ## Alpha 4 — evidence bridge
 The worker evidence is now aligned to the exact merged text (including trimming, reordering and overlap removal). Every character has a source photo index and decoded-original coordinates from the inverse crop, rotation and resize. Evidence remains in RAM and is invalidated on edits, new scans, photo replacement, restoration and page exit. The parser output is unchanged: field-level provenance, review controls and their financial gate still need implementation. Run `node tests/ppocr-evidence.cjs`.
+
+## Alpha 5 — parser provenance
+Optional `parseReceipt(text, forced, true)` returns non-enumerable `sourceTrace` with input offsets for recognized fields. It tracks actual source rows including joined price lines; direct amount tokens are supplied only when the final parsed value agrees with the unambiguous source. Multiple tax/tip entries carry distinct records. Inferred/changed fields do not receive direct evidence. Quantity tokens are conservative; missing evidence is not confirmation. The existing app does not yet enable Smart Review. Run `node tests/ppocr-provenance.cjs`.

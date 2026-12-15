@@ -1,3 +1,8 @@
+# v0.20 alpha 5 — parser source provenance
+
+- Track optional per-field source ranges without changing parser output or financial arithmetic. Conservative amount/quantity evidence, repeated amounts distinguished by source position.
+- Add corpus equivalence tests. Smart Review controls and finalization gate remain pending.
+
 # v0.20 alpha 4 — OCR evidence alignment
 
 - Preserve character evidence through the existing canonical merge and photo ordering (A-02 foundation).
