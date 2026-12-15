@@ -1,6 +1,6 @@
 // Only cache public app-shell assets; never store receipt inputs or URL queries.
 const PREFIX='cuenta-justa:'+self.registration.scope+':';
-const CACHE=PREFIX+'v0.16';
+const CACHE=PREFIX+'v0.17';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'].map(p=>new URL(p,self.registration.scope).href);
 function appNavigation(req){
  if(req.method!=='GET'||req.mode!=='navigate')return null;

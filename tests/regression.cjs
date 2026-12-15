@@ -292,6 +292,25 @@ function suite(a,check){
  a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
  check(a.buildDetailedShare(a.compute(),['A','B']).includes('Propina:')&&a.buildDetailedShare(a.compute(),['A','B']).includes('Impuestos:'),'H12 Spanish share labels');
 
+
+ const fairP=[{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0},{id:3,name:'C',autoName:0}];
+ const fairI=Array.from({length:10},(_,i)=>({id:i+10,name:'Shared '+i,price:'1.00',qty:1,assigned:[1,2,3]}));
+ a.setup(fairP,fairI);let fc=a.compute();check(fc.weights.slice().sort((a,b)=>a-b).join(',')==='333,333,334','H08 ten shared dollars');check(a.liveConsumption().values.join(',')===fc.weights.join(','),'H08 live matches final');check(fc.itemShares.every(r=>r.reduce((s,v)=>s+v,0)===100),'H08 exact rows');check(a.buildDetailedShare(fc,['A','B','C']).includes('TOTAL DE LA FACTURA: $10.00'),'H08 detailed breakdown');
+ let fairSeed=1729;const fairRand=n=>{fairSeed=(Math.imul(fairSeed,1664525)+1013904223)>>>0;return fairSeed%n;};
+ for(let k=0;k<3000;k++){
+  const n=2+fairRand(14),m=1+fairRand(40),prices=Array.from({length:m},()=>fairRand(30000)),members=prices.map(()=>Array.from({length:n},(_,j)=>j).filter(()=>fairRand(5)<3)),rows=a.fairItemShares(prices,members,n),ideal=Array(n).fill(0),sums=Array(n).fill(0);let ok=true;
+  for(let i=0;i<m;i++){const ids=members[i];if(rows[i].reduce((x,y)=>x+y,0)!==(ids.length?prices[i]:0))ok=false;for(let j=0;j<n;j++){const want=ids.includes(j)?prices[i]/ids.length:0;ideal[j]+=want;sums[j]+=rows[i][j];if(rows[i][j]<Math.floor(want)||rows[i][j]>Math.ceil(want))ok=false;}}
+  check(ok&&sums.every((v,j)=>Math.abs(v-ideal[j])<1.00000001),'H08 seeded random joint rounding '+k);
+ }
+ const t01='Banquete 2 150,00\nVino 1 180,00\nPostres 1 090,00\nSubtotal 4 420,00\nTotal 4 420,00';
+ a.setup([{id:1,name:'A',autoName:0}],[{id:9,name:'Old',price:'1.00',qty:1,assigned:[1]}]);a.$('raw').value=t01;a.importText();check(a.state.items[0].name==='Old'&&a.$('copy').disabled&&a.$('shareBill').disabled&&!a.$('formatDecision').hidden,'T01 no implicit import');
+ a.$('reviewed').checked=true;a.$('amountAmbiguityAck').checked=true;a.render();check(a.$('copy').disabled&&!a.$('checks').textContent.includes('coincide'),'T01 acknowledgement cannot bypass choice');
+ a.$('raw').value='changed';check(!a.chooseReceiptFormat('grouped')&&a.state.items[0].name==='Old','T01 stale raw choice blocked');
+ a.$('raw').value=t01;check(a.chooseReceiptFormat('grouped'),'T01 grouped choice');check(a.state.items.map(x=>x.price).join(',')==='2150.00,1180.00,1090.00'&&a.$('printedSub').value==='4420.00','T01 grouped exact');
+ a.$('raw').value=t01;a.importText();check(a.chooseReceiptFormat('quantity'),'T01 quantity choice');check(a.state.items.map(x=>x.price).join(',')==='75.00,75.00,180.00,90.00'&&a.$('printedSub').value==='420.00','T01 quantity exact units');
+ const tq=a.parseReceipt('DESCRIPCION CANT VALOR\nCerveza 3 180,00\nAguardiente 2 150,00\nSubtotal 5 330,00\nTotal 5 330,00');check(!tq.formatChoices&&tq.items.map(x=>x.qty).join(',')==='3,2'&&tq.sub===33000,'T01 explicit column resolves quantity');
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
+
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');
