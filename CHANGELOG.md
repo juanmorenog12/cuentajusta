@@ -1,4 +1,7 @@
 # Historial
+## 0.15.1 beta
+- Segunda auditoría N-01–N-10: descuentos individuales pendientes hasta selección explícita; importes pegados y agrupados por espacios; guías de propina; vocabulario financiero ampliado; conservación de líneas con precio unitario dudoso; análisis acotado de espacios; pagos y cantidades dudosas.
+- 1080 comprobaciones en DOM simulado; 280 fuera de los bucles matemáticos. Pendiente verificación independiente y navegador real.
 ## 0.15 beta
 - Auditoría H-01/H-02/H-05/H-06/H-07: guías de propina acotadas; importes agrupados US/EU sin truncar; protección de nombres numéricos conocidos, avisos de cantidad ambigua y validación de columnas unitarias; etiquetas financieras estrictas, impuestos incluidos informativos y nuevos cargos. H-16: separadores y descuentos explícitos.
 - 1031 comprobaciones (231 fuera de los 800 checks matemáticos aleatorios). Pruebas en DOM simulado; navegador real pendiente. No se convierte moneda ni se modifica el cálculo.

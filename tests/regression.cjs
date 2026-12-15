@@ -160,7 +160,7 @@ function suite(a,check){
  for(const n of qnames){const p=a.parseReceipt(n+' 3.00');check(p.items.length===1&&p.items[0].name===n&&p.items[0].qty===1,'H05 numeric name '+n);}
  const u=a.parseReceipt('2 Tacos 8.00 16.00\nBurger 1 12.00 12.00\nSubtotal 28.00\nTotal 28.00');
  check(u.items.length===2&&u.items[0].name==='Tacos'&&u.items[0].qty===2&&u.items[1].name==='Burger'&&u.items[1].qty===1,'H05 unit price columns');
- check(a.parseReceipt('2 Tacos 8.00 15.00').items.length===0,'H05 inconsistent unit price flagged');
+ check(a.parseReceipt('2 Tacos 8.00 15.00').items[0]?.price===1500,'H05 inconsistent unit price retained');
  check(a.parseReceipt('2 Corona 13.98').items[0].qty===2,'H05 prior receipt convention preserved');
  const labels=['Cashew chicken','Pagoda rolls','Balance bowl','Cambio de guarnición','100% juice','Coffee service','Cargo pants','Promo burger','Check-in drink','Side order fries','Table bread','Total cereal','Subtotal sandwich'];
  for(const n of labels){const p=a.parseReceipt(n+' 8.00\nSubtotal 8.00\nTotal 8.00');check(p.items.length===1&&p.items[0].name===n&&p.fees.length===0&&p.total===800,'H06 keyword product '+n);}
@@ -177,6 +177,35 @@ function suite(a,check){
  }
  const sep=a.parseReceipt('Burger - 12.00\nVoid Burger -10.00\nComp 2.00-\nSubtotal 12.00\nTotal 0.00');
  check(sep.items[0].price===1200&&sep.fees.reduce((s,x)=>s+x.value,0)===-1200,'H16 separators and explicit discounts');
+
+
+ const vv=a.parseReceipt('Burger 10.00\nSalad 8.00\nSubtotal 18.00\nVoid Burger -10.00\nTotal 8.00');
+ check(vv.fees[0]?.mode==='pending'&&vv.fees[0].individual===true,'N01 void pending explicit decision');
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:10,name:'Burger',price:'10.00',qty:1,assigned:[1]},{id:11,name:'Salad',price:'8.00',qty:1,assigned:[2]}],vv.fees.map(f=>({...f,value:'-10.00'})));a.$('printedSub').value='18.00';a.$('printedTotal').value='8.00';a.$('reviewed').checked=true;a.render();
+ check(a.$('copy').disabled,'N01 pending blocks share');
+ a.state.fees[0].mode='person';a.state.fees[0].personId=1;a.render();let vc=a.compute();
+ check(vc.vals.join(',')==='0,800'&&vc.total===800,'N01 exact individual allocation');
+ check(a.buildDetailedShare(vc,['A','B']).includes('$8.00')&&!a.$('copy').disabled,'N01 shared breakdown consistent');
+ check(a.validDraft(a.draftSnapshot()),'N01 targeted discount persisted');
+ a.state.fees[0].personId=99;a.render();check(a.$('copy').disabled,'N01 deleted recipient blocks share');
+ a.state.fees[0].mode='proportional';a.state.fees[0].personId=null;check(a.compute().vals.join(',')==='444,356','N01 explicit shared choice honored');
+ for(const text of ['Void Burger -10.00','Comp 2.00-','Happy hour -2.00','No cheese - 1.00'])check(a.parseReceipt('Meal 12.00\n'+text).fees[0]?.mode==='pending','N01/N08 '+text);
+ for(const p of ['Burger..........30.00','Burger$30.00','Burger:30.00','Burger=30.00','Burger*30.00']){let r=a.parseReceipt(p+'\nSubtotal:30.00\nTax:2.40\nTotal:32.40');check(r.items[0]?.name==='Burger'&&r.items[0]?.price===3000&&r.sub===3000&&r.tax===240&&r.total===3240,'N02 '+p);}
+ for(const guide of ['Tip 18% 7.56\nTip 20% 8.40','Good (15%) 6.30\n18% Tip 7.56']){let r=a.parseReceipt('Meal 42.00\nSubtotal 42.00\nSuggested Tip\n'+guide+'\nTotal 42.00');check(r.tip===0&&r.total===4200,'N03 guide rows not charged');}
+ check(a.parseReceipt('Meal 42.00\nSubtotal 42.00\nSuggested Tip\nTip 18% 7.56\nTip 5.00\nTotal 47.00').tip===500,'N03 real tip retained');
+ for(const n of ['Tax @ 8.25%','Tax 1','Impuestos (IVA 19%)','I.V.A. 16%']){const r=a.parseReceipt('Meal 10.00\nSubtotal USD 10.00\n'+n+' 1.00\nTotal (USD) 11.00');check(r.items.length===1&&r.tax===100&&r.sub===1000&&r.total===1100,'N04 '+n);}
+ for(const n of ['Large Party Gratuity 18%','Service Charge 20% (Large Party)','Kitchen appreciation fee','Taxes & Fees','Credit card surcharge 3%','SF Health Mandate 4%'])check(a.parseReceipt('Meal 10.00\nSubtotal 10.00\n'+n+' 2.00\nTotal 12.00').fees[0]?.value===200,'N04 fee '+n);
+ for(const n of ['Employee discount','Senior discount','10% off'])check(a.parseReceipt('Meal 10.00\nSubtotal 10.00\n'+n+' -3.00\nTotal 7.00').fees[0]?.value===-300,'N04 discount '+n);
+ for(const n of ['Tip included','Service included']){const r=a.parseReceipt('Meal 10.00\nSubtotal 10.00\n'+n+' 2.00\nTotal 10.00');check(r.tip===0&&!r.fees.length,'N04 included '+n);}
+ check(a.parseReceipt('Meal 10.00\nSubtotal 10.00\nPropina voluntaria 1.00\nTotal 11.00').tip===100,'N04 voluntary tip');
+ for(const n of ['Tacos 2 @ 8.00 16.00','2 Pizza 12.00 20.00','Wine 0.75 12.00']){const r=a.parseReceipt(n);check(r.items.length===1&&[1600,2000,1200].includes(r.items[0].price),'N05 retains '+n);}
+ check(a.parseReceipt('Tacos 2 @ 8.00 16.00').items[0]?.qty===2,'N05 @ quantity');
+ for(const v of ['1 234,56','1\u00a0234,56','1\u202f234,56','1 234.56']){const r=a.parseReceipt('Banquet '+v+'\nSubtotal '+v+'\nTotal '+v);check(r.items.length===1&&r.items[0].price===123456&&r.sub===123456&&r.total===123456,'N06 grouped '+v);}
+ const begin=Date.now();for(let i=0;i<20;i++)a.parseReceipt('Item'+' '.repeat(10000)+'x');check(Date.now()-begin<1500,'N07 whitespace performance');
+ const pay=a.parseReceipt('Meal 12.00\nSubtotal 12.00\nTotal 12.00\nCash Tendered 20.00\nChange Due 8.00');check(pay.notes.filter(x=>x.startsWith('Línea de pago')).length===2,'N09 payment classified');
+ for(const n of ['4 Seasons pizza','4  Seasons pizza','5 Guys burger'])check(a.parseReceipt(n+' 18.00').items[0]?.qty===1,'N10 protected '+n);
+ check(a.parseReceipt('6  Mystery dish 18.00').notes.some(x=>x.startsWith('Cantidad dudosa OCR')),'N10 double spacing still warned');
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
 
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
