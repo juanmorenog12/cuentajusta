@@ -36,6 +36,19 @@
       ],
       "gitBlob": "9dae06195e3bf8803cf369e449fb80612053aee0",
       "source": "naptha/tesseract.js-core/tesseract-core-simd-lstm.wasm.js"
+    },
+    "tesseract-core-lstm.wasm.js": {
+      "bytes": 3954181,
+      "integrity": "sha256-d1o1328q4QDgJglEPmvVyvzQeYPdYXVFTKSkMqdzBoc=",
+      "parts": [
+        "tesseract-core-lstm.wasm.js.part-00",
+        "tesseract-core-lstm.wasm.js.part-01",
+        "tesseract-core-lstm.wasm.js.part-02",
+        "tesseract-core-lstm.wasm.js.part-03",
+        "tesseract-core-lstm.wasm.js.part-04"
+      ],
+      "gitBlob": "98e27db70996a18d3101710d04496eddb96e1799",
+      "source": "naptha/tesseract.js-core/tesseract-core-lstm.wasm.js"
     }
   }
 }
