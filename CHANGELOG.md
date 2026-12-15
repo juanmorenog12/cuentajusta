@@ -2,6 +2,7 @@
 
 - Added a dedicated PP-OCRv6 Small worker with pinned runtime/model integrity, local cache and character evidence.
 - Kept Tesseract as technical fallback and the RC2 parser unchanged. Explicit import until Smart Review is ready.
+- Validate 18,710 recognition classes against the already-space-terminated dictionary; provide actual ONNX/WASM smoke tests in Node.
 - Assets installed from the verified transfer ZIP; official provenance, actual browser inference, mobile tests, Smart Review and rebranding remain release gates.
 
 # Historial

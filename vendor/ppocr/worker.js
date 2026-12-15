@@ -66,10 +66,14 @@ async function init(id){
   det=await ort.InferenceSession.create(new Uint8Array(await get('models/ppocrv6-small/det.onnx')),options);
   rec=await ort.InferenceSession.create(new Uint8Array(await get('models/ppocrv6-small/rec.onnx')),options);
   const dict=JSON.parse(new TextDecoder().decode(await get('models/ppocrv6-small/dict.json')));
-  if(!Array.isArray(dict)||dict.length!==18709)throw Error('Unexpected PP-OCR dictionary');
-  chars=['',...dict,' '];
+  chars=buildAlphabet(dict);
   return {threads:1,cached:cacheOK};
  }finally{URL.revokeObjectURL(jsURL);URL.revokeObjectURL(mjsURL);}
+}
+// ONNX rec output has 18,710 classes; the transferred 18,709-entry dictionary already ends in a space.
+function buildAlphabet(dict){
+ if(!Array.isArray(dict)||dict.length!==18709||dict[dict.length-1]!==' '||dict.some(c=>typeof c!=='string'||!c.length))throw Error('Unexpected PP-OCR dictionary');
+ return ['',...dict];
 }
 // Same detector, recognizer and spatial grouping parameters as the transfer benchmark.
 // The app already applies the RC2 grayscale/contrast/crop/rotation stage once.

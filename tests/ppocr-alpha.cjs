@@ -3,8 +3,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const root=path.join(__dirname,'..'), read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const worker=read('vendor/ppocr/worker.js'),client=read('vendor/ppocr/client.js'),html=read('index.html');
 new Function(client);
-const api=new Function('self','URL',worker+'\nreturn {toRows,components,SPECS};')({location:{href:'https://example.test/vendor/ppocr/worker.js'}},URL);
+const api=new Function('self','URL',worker+'\nreturn {toRows,components,SPECS,buildAlphabet};')({location:{href:'https://example.test/vendor/ppocr/worker.js'}},URL);
 assert.equal(Object.keys(api.SPECS).length,6);
+const dict=Array(18709).fill('x');dict[18708]=' ';const alphabet=api.buildAlphabet(dict);assert.equal(alphabet.length,18710);assert.equal(alphabet[0],'');assert.equal(alphabet[18709],' ');
 const box=(text,x,y)=>({text,x0:x,x1:x+text.length*10,y0:y,y1:y+12,chars:[...text].map((ch,i)=>({ch,conf:.95,minConf:.91,x0:x+i*10,x1:x+(i+1)*10,y0:y,y1:y+12}))});
 let o=api.toRows([box('3.49',150,10),box('SODA',0,10),box('3.49',150,30),box('JUICE',0,30)]);
 assert.equal(o.text.length,o.map.length);assert.equal(o.text.trim().split('\n').length,2);

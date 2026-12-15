@@ -4,9 +4,7 @@
  const legacyScan=$('scan').onclick,legacyPrepare=$('prepareOCR').onclick;
  const en=()=>document.documentElement.lang==='en';
  const msg=(es,eng)=>setMessage('scanStatus',en()?eng:es);
- let id=0, evidence=null;
- const clearEvidence=()=>{evidence=null;};
- $('raw').addEventListener('input',clearEvidence);
+ let id=0;
  function rpc(worker,run,type,data={},transfer=[],onProgress=()=>{}){
   const req=++id,signal=run.controller.signal;
   return new Promise((resolve,reject)=>{
@@ -29,21 +27,21 @@
  function finish(run){stopOCR(run);if(activeScan===run)activeScan=null;busy=false;drawPhotos();$('progress').hidden=true;$('ocrDownloadProgress').hidden=true;}
  $('prepareOCR').onclick=async()=>{
   if(busy||cropSession||!consentOCR())return;
-  const run=start();let fallback=false;
+  const run=start();let fallback=false,integrityFailure=false;
   try{
    msg('Descargando y verificando escaneo avanzado…','Downloading and verifying advanced scanning…');
    const w=workerFor(run);
    const result=await waitOCR(rpc(w,run,'prepare',{},[],p=>{$('progress').value=p;}),run.controller.signal,300000);
    if(!result.cached)msg('Motor verificado, pero no se pudo guardar sin conexión.','Engine verified, but offline storage failed.');
    else msg('Recursos del escaneo avanzado guardados. La disponibilidad sin conexión depende también de la caché de la aplicación.','Advanced scanning resources saved. Offline availability also depends on the app cache.');
-  }catch(e){if(run.cancelled)msg('Preparación cancelada.','Preparation cancelled.');else fallback=true;}
+  }catch(e){if(run.cancelled)msg('Preparación cancelada.','Preparation cancelled.');else{fallback=true;integrityFailure=String(e.message).includes('asset integrity');}}
   finally{finish(run);}
-  if(fallback){await legacyPrepare();appendMessage('scanStatus',en()?' Advanced scanning unavailable; legacy engine used.':' Escaneo avanzado no disponible; se usó el motor de respaldo.');}
+  if(fallback){await legacyPrepare();appendMessage('scanStatus',integrityFailure?(en()?' Advanced asset integrity failed; backup engine selected.':' Falló la integridad del motor avanzado; se seleccionó el motor de respaldo.'):(en()?' Advanced scanning unavailable; backup engine selected.':' Escaneo avanzado no disponible; se seleccionó el motor de respaldo.'));}
  };
  $('scan').onclick=async()=>{
   if(!photos.length||busy||cropSession||!consentOCR())return;
-  clearEvidence();const batch=photos.slice(),run=start(),signal=run.controller.signal,completed=[];
-  let fallback=false,deadline=Date.now()+OCR_LIMITS.batch;
+  const batch=photos.slice(),run=start(),signal=run.controller.signal,completed=[];
+  let fallback=false,integrityFailure=false,deadline=Date.now()+OCR_LIMITS.batch;
   const stage=(promise,ms,dispose)=>waitOCR(promise,signal,Math.max(1,Math.min(ms,deadline-Date.now())),dispose);
   $('mergeAudit').hidden=true;
   try{
@@ -70,22 +68,16 @@
     joined.warnings.forEach(w=>$('mergeNotes').append(localMessageNode('p',{class:'warn'},w)));
     joined.removed.forEach(r=>{const d=el('details');d.append(localMessageNode('summary',{},'Foto '+r.page+': '+r.lines.length+' línea(s) coincidentes omitidas'));r.lines.forEach(l=>d.append(el('div',{},l)));$('mergeNotes').append(d);});
    }
-   // Keep page-level evidence only in volatile memory; never reuse it for edited/merged text.
-   // No Smart Review yet: no field-level association or confidence-based confirmation.
+   // Evidence is available in each worker response but discarded after this alpha scan.
+   // Do not retain stale character maps until Smart Review has reliable field provenance.
    // Requiring explicit import avoids silently replacing an existing bill during this alpha.
-   evidence={text:joined.text,pages:completed.map((x,photoIndex)=>({photoIndex,text:x.text,map:x.map,width:x.width,height:x.height}))};
    if(completed.some(x=>!x.text.trim()))msg('Al menos una foto no produjo texto. Corrige o vuelve a escanear antes de importar.','At least one photo produced no text. Correct it or scan again before importing.');
    else msg('Escaneo avanzado experimental completado. Revisa todos los datos del texto y pulsa Importar; todavía no hay revisión inteligente.','Experimental advanced scan complete. Review all text and press Import; smart review is not available yet.');
   }catch(e){
-   clearEvidence();
    if(run.cancelled||signal.aborted)msg('Escaneo cancelado. No se modificó la cuenta.','Scan cancelled. The bill was not changed.');
-   else fallback=true;
+   else{fallback=true;integrityFailure=String(e.message).includes('asset integrity');}
   }finally{finish(run);}
   // Backup is used only on a technical error, never because recognized totals fail to reconcile.
-  if(fallback){await legacyScan();appendMessage('scanStatus',en()?' Advanced scanning unavailable; legacy engine used.':' Escaneo avanzado no disponible; se usó el motor de respaldo.');}
+  if(fallback){await legacyScan();appendMessage('scanStatus',integrityFailure?(en()?' Advanced asset integrity failed; backup engine selected.':' Falló la integridad del motor avanzado; se seleccionó el motor de respaldo.'):(en()?' Advanced scanning unavailable; backup engine selected.':' Escaneo avanzado no disponible; se seleccionó el motor de respaldo.'));}
  };
- // The future field-level Smart Review must bind sources to a verified text revision, not this raw map.
- $('parse').addEventListener('click',clearEvidence);
- $('example').addEventListener('click',clearEvidence);
- document.addEventListener('cuenta-language-change',()=>{if(evidence&&$('raw').value!==evidence.text)clearEvidence();});
 })();
