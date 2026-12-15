@@ -1,4 +1,7 @@
 # Historial
+## 0.15.3 beta
+- Cuarta auditoría P-03/P-06/Q-01–Q-08: confirmación explícita de descuentos para toda la mesa, descuentos personales y genéricos pendientes, conciliación acotada a ocho importes ambiguos en productos, impuestos, propinas, cargos y referencias, grupos iguales/proporcionales y cargos positivos dirigidos, cabeceras de cantidad, avisos y controles accesibles.
+- 1145 comprobaciones en DOM simulado; 345 fuera de bucles matemáticos. Pendiente navegador real, OCR real y auditoría independiente. La confirmación global no se guarda en borradores; los importes ambiguos siguen requiriendo revisión.
 ## 0.15.2 beta
 - Tercera auditoría P-01–P-09: importes con espacios ambiguos conciliados con referencias y revisión explícita, productos positivos conservados, descuentos dirigidos a varias personas, descuentos manuales/personales pendientes, subtotales netos, controles accesibles y campos móviles, puntos de relleno y conciliación provisional de cargos incluidos.
 - 1113 comprobaciones en DOM simulado; 313 fuera de los bucles matemáticos. Pendiente validación independiente de navegador y accesibilidad. Los formatos ambiguos no son deducibles de manera universal.
