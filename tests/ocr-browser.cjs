@@ -43,7 +43,7 @@ async function run(){
   // Stop the origin server entirely, reload, and scan a newly created PNG.
   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
   await send('Page.reload');
-  await eventually(()=>evaluate("document.readyState==='complete'&&document.title.includes('0.18')&&!!navigator.serviceWorker?.controller&&typeof parseReceipt==='function'"),'offline reload',25000);
+  await eventually(()=>evaluate("document.readyState==='complete'&&document.title.includes('0.19')&&!!navigator.serviceWorker?.controller&&typeof parseReceipt==='function'"),'offline reload',25000);
   await evaluate("(async()=>{const c=document.createElement('canvas');c.width=1000;c.height=550;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='42px monospace';['CAFE PRUEBA','Cafe       4.00','Pan        6.00','Subtotal  10.00','Total     10.00'].forEach((s,i)=>x.fillText(s,55,75+i*84));const b=await new Promise(r=>c.toBlob(r,'image/png'));const d=new DataTransfer();d.items.add(new File([b],'synthetic.png',{type:'image/png'}));const input=document.getElementById('photo');input.files=d.files;input.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('scan').click();return true;})()");
   await eventually(async()=>await idle()&&(await status()).includes('procesadas'),'offline OCR',120000);
   const result=await evaluate("({raw:document.getElementById('raw').value,parsed:parseReceipt(document.getElementById('raw').value),violations:window.__cjViolations})");

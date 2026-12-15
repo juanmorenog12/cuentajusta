@@ -100,3 +100,9 @@
 - Instrucciones de instalación iOS y aviso sobre modo offline.
 - Conserva la lógica de cálculo y lectura de texto de v0.3.
 - OCR externo e instalación real en iPhone pendientes de prueba.
+
+## v0.19 RC1 (development candidate)
+- Imported receipts require a paid total entered or independently read from a printed total; missing-subtotal acknowledgement does not bypass it.
+- Reconcile a repeated charge/category summary only when independent payment and arithmetic evidence agree; payment alone is not promoted to a printed total.
+- Tax aliases, tip guide rows, total priority, narrow OCR noise recovery and included service subtotal checks. Capture/crop guidance; OCR engine and assets unchanged.
+- 10 anonymized transcriptions checked in simulated DOM, 251 prior snapshots unchanged. Original photos and private corpus excluded from repository; independent Chromium and device tests pending.

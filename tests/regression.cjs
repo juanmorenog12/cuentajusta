@@ -141,6 +141,8 @@ function suite(a,check){
  a.$('raw').value='Meal $10.00\nTax $1.00';a.importText();a.state.items[0].assigned=[1];a.$('reviewed').checked=true;a.render();
  check(!a.$('ocrMissingTotals').hidden&&!a.$('missingTotalsReview').hidden&&a.$('copy').disabled&&a.draftSnapshot().ocrImported===true,'missing imported totals block share');
  a.$('missingTotalsAck').checked=true;a.$('missingTotalsAck').onchange();a.$('reviewed').checked=true;a.render();check(a.$('copy').disabled,'R01 generic exception cannot replace missing paid total');
+ a.$('raw').value='Meal 10.00\nService Charge 2.00\nSubtotal 12.00\nTax 1.20\nTotal 13.20';a.importText();check(a.compute().total===1320&&a.$('checks').textContent.includes('Subtotal con cargos coincide'),'R04 service included in printed subtotal');
+ a.$('raw').value='Meal $10.00\nTax $1.00';a.importText();a.state.items[0].assigned=[1];a.$('missingTotalsAck').checked=true;a.$('reviewed').checked=true;a.render();check(a.$('copy').disabled,'R01 missing total after repeated import');
  a.$('printedSub').value='10.00';a.$('printedSub').oninput();a.$('reviewed').checked=true;a.render();check(a.$('copy').disabled,'edited total resets manual exception');
  a.$('printedTotal').value='11.00';a.$('printedTotal').oninput();a.$('reviewed').checked=true;a.render();check(a.$('ocrMissingTotals').hidden&&a.$('missingTotalsReview').hidden&&!a.$('copy').disabled,'both printed totals restore verification');
  a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
