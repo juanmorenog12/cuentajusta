@@ -1,3 +1,10 @@
+# v0.20 alpha 3 — Billocate brand and interface
+
+- Apply Billocate name, tagline, receipt/check icons and PWA metadata. Preserve existing storage keys and URL.
+- Move draft control below manual input and privacy to the footer. Use plain-language offline scan labels and bilingual copy.
+- Hide detected unit count in import notice when independent unit verification is required (Q-02).
+- Refresh public README and keep the previous user-edited README in historical documentation.
+
 # v0.20 alpha 2 — dual-engine offline preparation
 
 - Prepare and verify both engines in a single cancellable offline setup; distinguish partial preparation from complete readiness (A-01).
