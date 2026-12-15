@@ -61,6 +61,17 @@
       ],
       "gitBlob": "730a6a59010b9440e38dd85f9fe6b6bf0637e6eb",
       "source": "naptha/tessdata/4.0.0_best_int/eng.traineddata.gz"
+    },
+    "spa.traineddata.gz": {
+      "bytes": 2100190,
+      "integrity": "sha256-QL5S+XtdTrdGAHPcH5TNVGsnFQMzwL+FTtfnEy22vOs=",
+      "parts": [
+        "spa.traineddata.gz.part-00",
+        "spa.traineddata.gz.part-01",
+        "spa.traineddata.gz.part-02"
+      ],
+      "gitBlob": "7cfdbef8c50d1f4c76581e98c5b1956cb349f979",
+      "source": "naptha/tessdata/4.0.0_best_int/spa.traineddata.gz"
     }
   }
 }
