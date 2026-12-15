@@ -18,6 +18,24 @@
       ],
       "gitBlob": "feb48279e8cc12e00a35e350235a5127819b3512",
       "source": "cdnjs/cdnjs/ajax/libs/tesseract.js/6.0.1/worker.min.js"
+    },
+    "tesseract-core-simd-lstm.wasm.js": {
+      "bytes": 3954569,
+      "integrity": "sha256-nXxD+yBtyfSEdSKLRr81+Ij6nmJZ2i5n1adcdwSfLcc=",
+      "parts": [
+        "tesseract-core-simd-lstm.wasm.js.part-00",
+        "tesseract-core-simd-lstm.wasm.js.part-01",
+        "tesseract-core-simd-lstm.wasm.js.part-02",
+        "tesseract-core-simd-lstm.wasm.js.part-03",
+        "tesseract-core-simd-lstm.wasm.js.part-04",
+        "tesseract-core-simd-lstm.wasm.js.part-05",
+        "tesseract-core-simd-lstm.wasm.js.part-06",
+        "tesseract-core-simd-lstm.wasm.js.part-07",
+        "tesseract-core-simd-lstm.wasm.js.part-08",
+        "tesseract-core-simd-lstm.wasm.js.part-09"
+      ],
+      "gitBlob": "9dae06195e3bf8803cf369e449fb80612053aee0",
+      "source": "naptha/tesseract.js-core/tesseract-core-simd-lstm.wasm.js"
     }
   }
 }
