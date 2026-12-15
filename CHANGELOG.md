@@ -108,3 +108,8 @@
 - 10 anonymized transcriptions checked in simulated DOM, 251 prior snapshots unchanged. Original photos and private corpus excluded from repository; independent Chromium and device tests pending.
 
 - New safeguard from F03 replay: noisy repaired financial labels plus uncertain quantities require independently entered unit count; generic checkboxes are insufficient. Flag persists in drafts, count must be re-entered. Text replay recovered 47/63 lines (was 45), 43/63 quantities (was 41), 3/10 exact calculated totals (was 0), 2/10 exact financial and quantity results (was 0). Real photo re-scan and independent tests pending.
+
+## v0.19 RC2
+- Q-01: accept a nonzero balance following a regular total only when it equals that total plus a subsequently recorded unambiguous tip. Explicit grand totals retain priority.
+- Q-02: no longer display the detected unit count in the verification panel. Explicit independent entry is still required; this does not make deliberate guessing impossible.
+- 4212 simulated DOM checks, 251 prior corpus cases unchanged. RC1 browser/security audit passed; RC2 browser and mobile confirmation pending. No OCR asset changes.

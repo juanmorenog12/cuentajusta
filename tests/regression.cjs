@@ -323,6 +323,16 @@ function suite(a,check){
  for(const [raw,g,q] of alignedCases){const p=a.parseReceipt(raw);check(!!p.formatChoices,'U01 aligned ambiguity');check(a.parseReceipt(raw,p.formatChoices.grouped).sub===g,'U01 grouped exact');check(a.parseReceipt(raw,p.formatChoices.quantity).sub===q,'U01 quantity exact');a.setup([{id:1,name:'A',autoName:0}],[{id:9,name:'Old',price:'1.00',qty:1,assigned:[1]}]);a.$('raw').value=raw;a.importText();check(a.state.items[0].name==='Old'&&a.$('copy').disabled&&!a.$('checks').textContent.includes('coincide'),'U01 block before choice');}
  a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
 
+ 
+ for(const label of ['Balance Due','Amount Due']){
+ const p=a.parseReceipt('Meal 30.00\nSubtotal 30.00\nTax 2.10\nTotal 32.10\nTip 6.00\n'+label+' 38.10');check(p.total===3810&&p.tip===600,'Q01 exact post-total tip '+label);
+ for(const v of ['0.00','20.00','39.10'])check(a.parseReceipt('Meal 30.00\nSubtotal 30.00\nTax 2.10\nTotal 32.10\nTip 6.00\n'+label+' '+v).total===3210,'Q01 unrelated balance '+label+' '+v);}
+ check(a.parseReceipt('Meal 30.00\nTip 6.00\nTotal 36.00\nBalance Due 42.00').total===3600,'Q01 no double counted prior tip');
+ check(a.parseReceipt('Meal 30.00\nGrand Total 30.00\nTip 6.00\nBalance Due 36.00').total===3000,'Q01 explicit grand total wins');
+ a.setup([{id:1,name:'A',autoName:0}],[]);a.$('raw').value='5 Beer Bucket 25.00\nFries 10.00\nNS Subtotal 35.00\nE Sales Tax 2.45\nTotal 37.45';a.importText();a.state.items.forEach(i=>i.assigned=[1]);a.$('reviewed').checked=true;a.render();
+ check(a.$('copy').disabled&&a.$('detectedUnitCount').textContent==='','Q02 no answer displayed');
+ a.$('verifiedUnitCount').value='3';a.render();check(a.$('copy').disabled&&a.$('detectedUnitCount').textContent==='','Q02 wrong count blocked without revealing answer');
+ a.setup([{id:1,name:'A',autoName:0},{id:2,name:'B',autoName:0}],[{id:9,name:'Meal',price:'12.00',qty:1,assigned:[1,2]}],[{name:'Discount',type:'fixed',value:'-2.00',mode:'proportional'}]);a.$('tax').value='0.80';a.$('printedSub').value='10.00';a.$('printedTotal').value='10.80';a.$('reviewed').checked=true;a.render();
  const old=JSON.stringify(a.state);a.chooseLanguage('en');check(JSON.stringify(a.state)===old&&a.compute().total===1080,'language preserves state');a.chooseLanguage('es');
 }
 let count=0;suite(api,(ok,name)=>{assert.ok(ok,name);count++;});console.log(count+' regression checks passed (mock DOM).');
