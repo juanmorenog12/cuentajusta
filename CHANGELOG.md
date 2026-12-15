@@ -106,3 +106,5 @@
 - Reconcile a repeated charge/category summary only when independent payment and arithmetic evidence agree; payment alone is not promoted to a printed total.
 - Tax aliases, tip guide rows, total priority, narrow OCR noise recovery and included service subtotal checks. Capture/crop guidance; OCR engine and assets unchanged.
 - 10 anonymized transcriptions checked in simulated DOM, 251 prior snapshots unchanged. Original photos and private corpus excluded from repository; independent Chromium and device tests pending.
+
+- New safeguard from F03 replay: noisy repaired financial labels plus uncertain quantities require independently entered unit count; generic checkboxes are insufficient. Flag persists in drafts, count must be re-entered. Text replay recovered 47/63 lines (was 45), 43/63 quantities (was 41), 3/10 exact calculated totals (was 0), 2/10 exact financial and quantity results (was 0). Real photo re-scan and independent tests pending.
