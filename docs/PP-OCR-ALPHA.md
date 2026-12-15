@@ -23,3 +23,6 @@ No receipt images, raw receipt text, private fixtures, personal information, or 
 
 ## A-01 / A-03 follow-up
 Offline preparation now attempts both engines sequentially under one cancellable run and reports full readiness only if both were cached and the matching dual-engine service worker responds. A legacy controller cannot report full readiness. Partial success is explicit. The browser test now exercises both engines after network shutdown and preserves all five legacy tamper checks. The six dual-preparation mock scenarios pass; run `node tests/ppocr-offline.cjs`. The revised browser test still needs execution in actual Chromium. A-02 (map through merge) remains part of Smart Review.
+
+## Alpha 4 — evidence bridge
+The worker evidence is now aligned to the exact merged text (including trimming, reordering and overlap removal). Every character has a source photo index and decoded-original coordinates from the inverse crop, rotation and resize. Evidence remains in RAM and is invalidated on edits, new scans, photo replacement, restoration and page exit. The parser output is unchanged: field-level provenance, review controls and their financial gate still need implementation. Run `node tests/ppocr-evidence.cjs`.

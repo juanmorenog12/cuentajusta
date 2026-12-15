@@ -5,6 +5,9 @@
  const en=()=>document.documentElement.lang==='en';
  const msg=(es,eng)=>setMessage('scanStatus',en()?eng:es);
  let id=0;
+ for(const id of ['raw','photo','camera'])$(id).addEventListener?.(id==='raw'?'input':'change',()=>BillocateEvidence.clear());
+ for(const id of ['restoreRaw','example','clearPhotos','restoreDraft'])$(id).addEventListener?.('click',()=>BillocateEvidence.clear());
+ if(typeof window!=='undefined')window.addEventListener('pagehide',()=>BillocateEvidence.clear());
  function rpc(worker,run,type,data={},transfer=[],onProgress=()=>{}){
   const req=++id,signal=run.controller.signal;
   return new Promise((resolve,reject)=>{
@@ -33,7 +36,7 @@
    const channel=new MessageChannel();let timer;
    const finish=ok=>{clearTimeout(timer);channel.port1.close();resolve(ok);};
    timer=setTimeout(()=>finish(false),1500);
-   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha3');
+   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha4');
    try{worker.postMessage({type:'BILLOCATE_OFFLINE_VERSION'},[channel.port2]);}catch{finish(false);}
   });
  }
@@ -70,6 +73,7 @@
  };
  $('scan').onclick=async()=>{
   if(!photos.length||busy||cropSession||!consentOCR())return;
+  BillocateEvidence.clear();
   const batch=photos.slice(),run=start(),signal=run.controller.signal,completed=[];
   let fallback=false,integrityFailure=false,deadline=Date.now()+OCR_LIMITS.batch;
   const stage=(promise,ms,dispose)=>waitOCR(promise,signal,Math.max(1,Math.min(ms,deadline-Date.now())),dispose);
@@ -80,16 +84,18 @@
    await stage(rpc(w,run,'init',{},[],p=>{$('progress').value=p*.15;}),300000);
    for(let i=0;i<batch.length;i++){
     msg('Procesando foto '+(i+1)+' de '+batch.length+'…','Scanning photo '+(i+1)+' of '+batch.length+'…');
-    const canvas=await stage(prepare(batch[i].file,batch[i].rotation,batch[i].crop),OCR_LIMITS.prepare,c=>{c.width=c.height=1;});
+    const prepared=await stage(BillocateEvidence.preparePhoto(batch[i].file,batch[i].rotation,batch[i].crop),OCR_LIMITS.prepare,p=>{p.canvas.width=p.canvas.height=1;});
+    const {canvas,g}=prepared;
     try{
      const {width,height}=canvas,pixels=canvas.getContext('2d').getImageData(0,0,width,height).data.buffer;
      const result=await stage(rpc(w,run,'scan',{width,height,pixels},[pixels]),OCR_LIMITS.recognize);
      if(typeof result.text!=='string'||!Array.isArray(result.map)||result.map.length!==result.text.length)throw Error('Invalid OCR evidence');
-     completed.push(result);$('progress').value=.15+.85*(i+1)/batch.length;
+     completed.push({...result,g,file:batch[i].file});$('progress').value=.15+.85*(i+1)/batch.length;
     }finally{canvas.width=canvas.height=1;}
    }
    verifyOCRAbort(signal);
-   const joined=mergeReceiptPages(completed.map(x=>x.text));mergeOriginal=joined.original;
+   const texts=completed.map(x=>x.text),joined=mergeReceiptPages(texts);mergeOriginal=joined.original;
+   BillocateEvidence.save(BillocateEvidence.merge(completed,joined.text,orderReceiptPages(texts).pages));
    $('raw').value=joined.text;$('rawDetails').open=true;
    $('mergeNotes').replaceChildren();
    if(batch.length>1){
@@ -98,12 +104,13 @@
     joined.warnings.forEach(w=>$('mergeNotes').append(localMessageNode('p',{class:'warn'},w)));
     joined.removed.forEach(r=>{const d=el('details');d.append(localMessageNode('summary',{},'Foto '+r.page+': '+r.lines.length+' línea(s) coincidentes omitidas'));r.lines.forEach(l=>d.append(el('div',{},l)));$('mergeNotes').append(d);});
    }
-   // Evidence is available in each worker response but discarded after this alpha scan.
-   // Do not retain stale character maps until Smart Review has reliable field provenance.
+   // Evidence is tied to the exact merged text and decoded original photos, in memory only.
+   // Field-level Smart Review remains a separate step.
    // Requiring explicit import avoids silently replacing an existing bill during this alpha.
    if(completed.some(x=>!x.text.trim()))msg('Al menos una foto no produjo texto. Corrige o vuelve a escanear antes de importar.','At least one photo produced no text. Correct it or scan again before importing.');
    else msg('Escaneo avanzado experimental completado. Revisa todos los datos del texto y pulsa Importar; todavía no hay revisión inteligente.','Experimental advanced scan complete. Review all text and press Import; smart review is not available yet.');
   }catch(e){
+   BillocateEvidence.clear();
    if(run.cancelled||signal.aborted)msg('Escaneo cancelado. No se modificó la cuenta.','Scan cancelled. The bill was not changed.');
    else{fallback=true;integrityFailure=String(e.message).includes('asset integrity');}
   }finally{finish(run);}

@@ -1,3 +1,9 @@
+# v0.20 alpha 4 — OCR evidence alignment
+
+- Preserve character evidence through the existing canonical merge and photo ordering (A-02 foundation).
+- Invert crop, rotation and scaling to decoded-original photo coordinates. Discard evidence on text edits and other invalidating actions. No evidence saved in drafts.
+- Add deterministic tests; field-level Smart Review not enabled yet.
+
 # v0.20 alpha 3 — Billocate brand and interface
 
 - Apply Billocate name, tagline, receipt/check icons and PWA metadata. Preserve existing storage keys and URL.
