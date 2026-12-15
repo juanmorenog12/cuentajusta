@@ -127,4 +127,39 @@ assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 assert.ok(button(field(a,'g1-qty'),'Ver fragmento de la factura'));
 assert.ok(field(a,'g1-qty').textContent.includes('Se muestra la línea completa'));
 
+// Alpha 10: semantic risks cannot become clear merely because digits reconcile.
+a=build();highConfidence(a,'Guest 4 12.00\n1 Taco 0.00\nSubtotal 12.00\nTax 1.00\nTip 0.00\nTotal 13.00');
+assert.equal(a.state.items.some(x=>x.name==='Guest 4'),false);
+assert.equal(field(a,'receipt-layout').attrs['data-state'],'pending');
+assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
+assign(a);assert.equal(a.$('copy').disabled,true);
+assert.equal(button(field(a,'receipt-layout'),'Correcto'),null);
+assert.ok(button(field(a,'receipt-layout'),'Revisé toda la factura'));
+click(field(a,'receipt-layout'),'Revisé toda la factura');a.state.items[0].price='12.00';a.render();
+assert.equal(field(a,'receipt-layout').attrs['data-state'],'pending','layout acknowledgement reopens after edit');
+const riskDraft=a.draftSnapshot();assert.equal(riskDraft.smartStructureRequired,true);
+const restored=build();restored.storage.set('cuenta-justa-draft-v1',JSON.stringify(riskDraft));restored.$('restoreDraft').onclick();
+assert.equal(field(restored,'receipt-layout').attrs['data-state'],'pending');
+// Explicit combined confirmation validates both values, never changes either.
+a=build();importScan(a,'Tea 5.00\nSubtotal 5.00\nTax 0.50\nTotal 5.50');
+const combined=button(field(a,'g1-price'),'Confirmar importe y 1 unidad(es)');assert.ok(combined);
+combined.onclick();assert.equal(field(a,'g1-price').attrs['data-state'],'confirmed');assert.equal(field(a,'g1-qty').attrs['data-state'],'confirmed');
+assert.equal(a.state.items[0].price,'5.00');assert.equal(a.state.items[0].qty,1);
+a.state.items[0].price='5.01';a.render();combined.onclick();
+assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
+// Empty OCR account cannot be confirmed.
+a=build();a.setup([{id:1,name:'A',autoName:0}],[{id:2,name:'Previous bill',qty:1,price:'3.00',assigned:[1]}]);highConfidence(a,'Guest 3 12.00\nSubtotal 12.00\nTax 0.00\nTotal 12.00');
+assert.equal(a.state.items[0].name,'Previous bill');assign(a);assert.ok(a.$('copy').disabled);assert.ok(a.$('reviewed').disabled);click(a.$('parseStatus'),'Continuar con la cuenta anterior o editar manualmente');assign(a);assert.ok(!a.$('copy').disabled);
+// Financial aliases, an independently printed reverse tax, and a validated tax table.
+a=build();
+for(const t of ['Amt Due','Total (Eat In)','06/23 18:22 TOTAL','Total S']){
+ const raw='Meal 10.00\nSubtotal 10.00\nTax 0.80\n'+t+(t.endsWith(' S')?'10.80':' 10.80');assert.equal(a.parseReceipt(raw).total,1080,t);
+}
+const reverse=a.parseReceipt('Tea 10.00\nSubtotal 10.00\n0.80\nTax\nTotal 10.80');assert.equal(reverse.tax,80);assert.equal(reverse.reviewRequired,true);
+const invalidReverse=a.parseReceipt('Tea 10.00\nSubtotal 10.00\n0.70\nTax\nTotal 10.80');assert.equal(invalidReverse.tax,0);
+const table='2 Tea 4.00 8.00 T\n1 Cake 2.001\nTAX and SERVICE Detail\nSALES TAX 5% 10.00 0.50 10.50\nSERVICE10% 1.00\nTOTAL 11.50';
+const good=a.parseReceipt(table);assert.deepEqual(good.items.map(x=>[x.name,x.price,x.qty]),[['Tea',800,2],['Cake',200,1]]);assert.equal(good.tax,50);assert.equal(good.fees[0].value,100);assert.equal(good.structureReview,true);
+const wrong=a.parseReceipt(table.replace('TOTAL 11.50','TOTAL 15.50'));assert.ok(!wrong.items.some(x=>x.name==='Cake'));
+const gratuity=a.parseReceipt('Tea 10.00\n15% Gratuity 1.50\nTotal 11.50');assert.equal(gratuity.tip,150);assert.ok(gratuity.structureReview);
+assert.equal(a.parseReceipt('Tea 10.00\nTotal 10.00\n15% Gratuity 1.50').tip,0);
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');

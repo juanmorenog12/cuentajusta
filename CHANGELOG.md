@@ -1,3 +1,11 @@
+# v0.20 alpha 10 — development benchmark safety candidate
+
+- Recognize guarded financial aliases, explicit reverse-position tax and reconciled tax tables; reject untrusted payment/header-to-product associations.
+- Flag structural risks regardless of token confidence, require explicit whole-receipt review and reopen that acknowledgement after changes. Preserve previous bill on empty import but block confirmation until retry or explicit manual continuation.
+- Permit a single button to confirm a pending line amount and its quantity together; preserve separate corrections and financial gates.
+- Keep the experimental 0.90 threshold. No OCR engine or dependency changes. Updated shell/cache readiness version.
+- Cached development OCR replay, synthetic regression and mock review checks passed; fresh browser photo runs and memory/mobile/holdout gates remain open.
+
 # v0.20 alpha 9 — quantity safety and review usability
 
 - Require confirmation for single-unit readings; localize quantity warnings when exact row provenance permits.

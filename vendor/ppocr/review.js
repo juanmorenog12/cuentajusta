@@ -9,7 +9,7 @@ const BillocateReview=(()=>{
  const markScan=()=>{scanCandidate=true;};
  const clearScan=()=>{scanCandidate=false;};
  function makeState(p,bundle,restored=false){
-  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired,quantityWarning:false};
+  const s={bundle,fields:new Map(),groups:new Map(),itemGroups:new Map(),feeKeys:new WeakMap(),feeTrace:new Map(),refTrace:new Map(),next:0,structure:null,restored,force:!!p?.reviewRequired,quantityWarning:false,structuralRisk:!!p?.structureReview};
   let offset=0;
   if(p){
    // Match parser warning payloads only to exact source rows. If any warning cannot
@@ -98,6 +98,7 @@ const BillocateReview=(()=>{
   }
   const structural=signature([Array.from(members.keys()),enabled,activeFees.map(f=>s.feeKeys.get(f))]);
   if(s.structure===null)s.structure=structural;
+  if(s.structuralRisk)list.push({key:'receipt-layout',label:tr('Revisa todos los productos y cargos','Review all items and charges'),value:0,kind:'structure',wholeReceipt:true,sig:signature([structural,items.map(it=>[it.id,it.name,it.price,it.qty]),activeFees.map(f=>[f.name,f.value,f.type]),...['tax','tip','printedSub','printedTotal'].map(id=>$(id).value),chargeMode('tax'),chargeMode('tip')])});
   if(structural!==s.structure||s.fields.has('structure'))list.push({key:'structure',label:tr('Productos o cargos añadidos/eliminados','Items or charges added/removed'),value:0,kind:'structure',sig:structural});
   return list;
  }
@@ -129,7 +130,7 @@ const BillocateReview=(()=>{
   (target||host.querySelector?.('h3'))?.focus?.();
  }
  function confirmed(d,field){
-  if(state?.fields.get(d.key)!==field||d.value===null&&!d.optional)return;
+  if(state?.fields.get(d.key)!==field||d.value===null&&!d.optional||d.wholeReceipt&&!items.length)return;
   field.status='confirmed';field.editing=false;field.error='';invalidate();focusReview(d.key);
  }
  function correction(d,field){
@@ -173,7 +174,7 @@ const BillocateReview=(()=>{
    const f=state.fields.get(d.key),box=el('div',{class:'smart-field',id:'smart-'+d.key,'data-state':f.status});
    const val=d.kind==='structure'?'':d.value===null?tr('No disponible','Unavailable'):d.kind==='quantity'?String(d.value):money(d.value);
    box.append(el('strong',{},d.label),el('span',{class:'smart-value'},val));
-   box.append(el('small',{},f.status==='confirmed'?tr('Verificado por ti','Verified by you'):f.status==='clear'?tr('Sin alertas de lectura','No reading alerts'):d.mandatory?tr('Cantidad que requiere verificación independiente. Comprueba el recibo original aunque los totales coincidan.','Quantity needs independent verification. Check the original receipt even when totals match.'):tr('Comprueba este dato en la factura original.','Check this field against the original receipt.')));
+   box.append(el('small',{},f.status==='confirmed'?tr('Verificado por ti','Verified by you'):f.status==='clear'?tr('Sin alertas de lectura','No reading alerts'):d.wholeReceipt?tr('Puede haber productos omitidos, importes desplazados o cargos mal clasificados. Compara la lista completa con la foto y corrígela antes de confirmar.','Items may be missing, prices shifted or charges misclassified. Compare the entire list with the photo and correct it before confirming.'):d.mandatory?tr('Cantidad que requiere verificación independiente. Comprueba el recibo original aunque los totales coincidan.','Quantity needs independent verification. Check the original receipt even when totals match.'):tr('Comprueba este dato en la factura original.','Check this field against the original receipt.')));
    if(f.spans.length&&state.bundle&&f.status==='pending'){
     // Decode only on demand, not every render, and keep image fragments in memory.
     const preview=btn(tr('Ver fragmento de la factura','View receipt excerpt'),()=>{preview.disabled=true;for(const span of f.spans)cropPreview(span,previewHost,state.bundle);});
@@ -186,8 +187,17 @@ const BillocateReview=(()=>{
     inp.oninput=()=>{f.draft=inp.value;};row.append(inp,btn(tr('Confirmar cambio','Confirm change'),()=>correction(d,f)),btn(tr('Cancelar','Cancel'),()=>{f.editing=false;f.error='';render();}));
     if(f.error)box.append(el('p',{class:'bad'},f.error));
    }else if(f.status==='pending'){
-    const yes=btn(d.optional?tr('No figura en la factura','Not printed'):tr('Correcto','Correct'),()=>confirmed(d,f));yes.className='smart-yes';yes.disabled=d.value===null&&!d.optional;
+    const yes=btn(d.wholeReceipt?tr('Revisé toda la factura','I reviewed the entire receipt'):d.optional?tr('No figura en la factura','Not printed'):tr('Correcto','Correct'),()=>confirmed(d,f));yes.className='smart-yes';yes.disabled=d.value===null&&!d.optional||d.wholeReceipt&&!items.length;
     row.append(yes);
+    if(d.key.endsWith('-price')&&d.value!==null){
+     const q=desc.find(x=>x.key===d.key.replace(/-price$/,'-qty')),qf=q&&state.fields.get(q.key);
+     if(qf?.status==='pending'&&q.value!==null&&!qf.editing){
+      row.append(btn(tr('Confirmar importe y '+q.value+' unidad(es)','Confirm amount and '+q.value+' unit(s)'),()=>{
+       if(state?.fields.get(d.key)!==f||state?.fields.get(q.key)!==qf||f.status!=='pending'||qf.status!=='pending')return;
+       f.status=qf.status='confirmed';f.error=qf.error='';f.editing=qf.editing=false;invalidate();focusReview(d.key);
+      }));
+     }
+    }
     if(d.set){const no=btn(tr('Incorrecto','Incorrect'),()=>{f.editing=true;f.draft=d.value===null?'':d.kind==='quantity'?String(d.value):dec(d.value);render();focusReview(d.key,true);});no.className='smart-no';row.append(no);}
    }else{
     row.append(btn(f.status==='clear'?tr('Verificar','Verify'):tr('Revisar de nuevo','Review again'),()=>{f.status='pending';invalidate();}));
@@ -220,18 +230,18 @@ const BillocateReview=(()=>{
   const pending=pendingCount();
   if(pending)$('reviewed').checked=false;
   baseRender();
-  if(pending){
+  if(pending||!items.length){
    $('reviewed').disabled=true;$('checks').append(el('p',{class:'bad'},tr('Completa la revisión inteligente antes de confirmar.','Complete Smart Review before confirming.')));
    $('checks').append(btn(tr('Ir a revisión inteligente','Go to Smart Review'),()=>{document.querySelector?.('.step-button')?.click();$('smartReview').scrollIntoView?.({block:'start'});}));
   }
   show(desc);
  };
- draftSnapshot=function(){return {...baseDraft(),...(state?{smartReviewRequired:true}:{})};};
- validDraft=function(d){return baseValid(d)&&(d.smartReviewRequired===undefined||typeof d.smartReviewRequired==='boolean');};
+ draftSnapshot=function(){return {...baseDraft(),...(state?{smartReviewRequired:true,smartStructureRequired:state.structuralRisk}:{})};};
+ validDraft=function(d){return baseValid(d)&&(d.smartReviewRequired===undefined||typeof d.smartReviewRequired==='boolean')&&(d.smartStructureRequired===undefined||typeof d.smartStructureRequired==='boolean');};
  $('restoreDraft').onclick=()=>{
-  let required=false;try{required=JSON.parse(localStorage.getItem(DRAFT_KEY))?.smartReviewRequired===true;}catch{}
+  let required=false,structural=false;try{const d=JSON.parse(localStorage.getItem(DRAFT_KEY));required=d?.smartReviewRequired===true;structural=d?.smartStructureRequired===true;}catch{}
   const before=items;baseRestore();
-  if(items!==before){state=required?makeState(null,null,true):null;scanCandidate=false;BillocateEvidence.clear();invalidate();}
+  if(items!==before){state=required?makeState(null,null,true):null;if(state)state.structuralRisk=structural;scanCandidate=false;BillocateEvidence.clear();invalidate();}
  };
  BillocateEvidence.clear=function(){
   baseClear();

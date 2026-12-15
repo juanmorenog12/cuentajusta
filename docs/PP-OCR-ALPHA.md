@@ -45,3 +45,36 @@ The Smart Review feature is implemented. Run the complete legacy and new test su
 
 ## Alpha 9 — follow-up to Alpha 8 audit
 Alpha 8 passed the independent Chromium verification (B-01/I-01, 12 suites, 50 UI checks, 61 excerpts, offline dual-engine and tamper checks). Alpha 9 conservatively requires review of single-unit readings (N-02), localizes quantity warnings only on unique exact source rows (otherwise all quantities remain mandatory), shows source rows for implicit quantities (O-01), hides the import unit count when review is pending (N-03), expands token highlights (O-03), improves focus/status (O-05), removes internal brand text (O-06), and prunes detached localization nodes as a possible O-10 retention mitigation. Browser focus/contrast, preview geometry, actual memory growth and revised review workload still require measurement. O-07 filtering and threshold calibration are deferred until Benchmark 100. Official model provenance and physical mobile tests remain release gates.
+
+
+## Alpha 10 — development-only benchmark candidate
+
+The frozen split is 60 development / 20 validation / 20 blind. Only the 60 development texts and aggregate token diagnostics were replayed; no images, reference labels, source IDs, validation membership or blind data are checked in. The audit's 0.90 threshold and both engine/model files remain unchanged.
+
+Parser safety: narrow financial aliases, reverse tax only from an explicitly printed adjacent amount plus reconciliation, a tax table only when printed rate/amount/net/gross agree, and taxable-marker alternatives only when independently printed net plus charges equals total. Metadata and ambiguous product associations raise a mandatory receipt-layout review; the user must compare all rows with the original. An empty import preserves the previous bill but blocks confirmation until explicit continuation or a successful reimport. Two pending fields on the same line can be confirmed together, without bypassing separate corrections.
+
+Replay proposal (local only, input supplied by the auditor):
+
+    node scripts/replay-benchmark-dev.cjs . /private/path/diagnostico/diag-dev-completo.json /tmp/replay.json
+    python3 -I /private/path/scripts/score_dev.py /tmp/replay.json /private/path/particiones/desarrollo/reference.json /tmp/score.json
+
+Alpha 9 baseline reproduced the auditor's 60-receipt metrics exactly with this replay (line-level and token-span aggregates; not exact character evidence). Alpha 10 results:
+
+| Metric | Alpha 9 | Alpha 10 replay |
+|---|---:|---:|
+| Correct line amounts / 232 | 188 | 192 |
+| Correct quantities / 232 | 198 | 202 |
+| Exact names / 232 | 182 | 186 |
+| Missing annotated lines | 28 | 24 |
+| Extra nonzero lines | 35 | 25 |
+| Correct tax / 60 | 44 | 47 |
+| Correct printed total / 60 | 49 | 56 |
+| Correct computed product sum / 60 | 39 | 38 |
+| Monetary-complete / 60 | 19 | 27 |
+| Fully correct / 60 | 19 | 25 |
+| Incorrect scored fields without alert | 9 | 0 |
+| Correct scored fields flagged | 418 | 446 |
+
+This is not fresh end-to-end OCR and the zero observed false negatives are not a general accuracy guarantee. The computed product sum regressed by one case: misclassified header amounts are no longer treated as reliable items, even when arithmetic happened to reconcile. False positive rate increased (71.9% to 73.5%); the combined-confirmation option preserves review but can reduce clicks when both fields are correct. There were 152 eligible pairs, not measured user tap savings. The scorer's generic interaction estimate before grouped actions is 12.1 vs 12.27. No threshold calibration was performed.
+
+Nine source/mock suites passed, including 4,212 regression checks, 251 independent synthetic receipts and additional Smart Review cases. The real Chromium shell test (tests/alpha10-browser.cjs) was added but cannot run in the development executor because no Chromium executable is installed. Fresh 60-photo scans, independent accept-all scenario and comparison against the above replay, offline/tamper/model tests, 40-scan memory profile, real iOS/Android and official asset provenance remain required. Do not merge into main or publish Pages; validation and blind runs remain auditor-only.
