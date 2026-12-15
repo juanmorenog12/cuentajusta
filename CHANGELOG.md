@@ -1,3 +1,9 @@
+# v0.20 alpha 2 — dual-engine offline preparation
+
+- Prepare and verify both engines in a single cancellable offline setup; distinguish partial preparation from complete readiness (A-01).
+- Extend browser test to cover both engines offline and all legacy integrity checks; actual execution pending.
+- Correct asset installation documentation after b420fb7 (A-03). Official provenance remains pending.
+
 # v0.20 alpha 1 — experimental Billocate OCR integration
 
 - Added a dedicated PP-OCRv6 Small worker with pinned runtime/model integrity, local cache and character evidence.

@@ -1,7 +1,7 @@
 // Experimental adapter. Runs only on the development branch. Existing financial engine is untouched.
 (function(){
  'use strict';
- const legacyScan=$('scan').onclick,legacyPrepare=$('prepareOCR').onclick;
+ const legacyScan=$('scan').onclick;
  const en=()=>document.documentElement.lang==='en';
  const msg=(es,eng)=>setMessage('scanStatus',en()?eng:es);
  let id=0;
@@ -27,16 +27,34 @@
  function finish(run){stopOCR(run);if(activeScan===run)activeScan=null;busy=false;drawPhotos();$('progress').hidden=true;$('ocrDownloadProgress').hidden=true;}
  $('prepareOCR').onclick=async()=>{
   if(busy||cropSession||!consentOCR())return;
-  const run=start();let fallback=false,integrityFailure=false;
+  const run=start(),signal=run.controller.signal;
+  let advanced=false,backup=false,controlled=false,advancedError=false,backupError=false;
   try{
-   msg('Descargando y verificando escaneo avanzado…','Downloading and verifying advanced scanning…');
-   const w=workerFor(run);
-   const result=await waitOCR(rpc(w,run,'prepare',{},[],p=>{$('progress').value=p;}),run.controller.signal,300000);
-   if(!result.cached)msg('Motor verificado, pero no se pudo guardar sin conexión.','Engine verified, but offline storage failed.');
-   else msg('Recursos del escaneo avanzado guardados. La disponibilidad sin conexión depende también de la caché de la aplicación.','Advanced scanning resources saved. Offline availability also depends on the app cache.');
-  }catch(e){if(run.cancelled)msg('Preparación cancelada.','Preparation cancelled.');else{fallback=true;integrityFailure=String(e.message).includes('asset integrity');}}
-  finally{finish(run);}
-  if(fallback){await legacyPrepare();appendMessage('scanStatus',integrityFailure?(en()?' Advanced asset integrity failed; backup engine selected.':' Falló la integridad del motor avanzado; se seleccionó el motor de respaldo.'):(en()?' Advanced scanning unavailable; backup engine selected.':' Escaneo avanzado no disponible; se seleccionó el motor de respaldo.'));}
+   msg('Preparando escaneo avanzado (1/2)…','Preparing advanced scanning (1/2)…');
+   try{
+    const w=workerFor(run);
+    const result=await waitOCR(rpc(w,run,'prepare',{},[],p=>{$('progress').value=p;}),signal,300000);
+    advanced=result.cached===true;
+   }catch(e){advancedError=true;}
+   finally{if(run.nativeWorker){run.nativeWorker.terminate();run.nativeWorker=null;}}
+   verifyOCRAbort(signal);
+   msg('Preparando motor de respaldo (2/2)…','Preparing backup engine (2/2)…');
+   try{
+    await downloadOCRAssets(run);verifyOCRAbort(signal);
+    backup=run.cached===true;
+   }catch(e){backupError=true;}
+   verifyOCRAbort(signal);
+   controlled=await currentOfflineWorker();verifyOCRAbort(signal);
+   if(advanced&&backup&&controlled)msg('Escaneo sin conexión preparado: motor avanzado y respaldo. El navegador puede borrar la caché.','Offline scanning ready: advanced and backup engines. Your browser may clear the cache.');
+   else if(!controlled&&(advanced||backup))msg('Recursos guardados. Abre la app de nuevo con internet antes de escanear sin conexión.','Resources saved. Reopen the app online before scanning offline.');
+   else if(advanced)msg('Escaneo avanzado guardado, pero el respaldo sin conexión no está disponible. Reintenta la preparación.','Advanced scanning saved, but offline backup is unavailable. Retry preparation.');
+   else if(backup)msg('Solo el motor de respaldo está preparado sin conexión. Reintenta para activar el escaneo avanzado.','Only the backup engine is ready offline. Retry to enable advanced scanning.');
+   else msg('No se pudo preparar el escaneo sin conexión. Reintenta con internet.','Could not prepare offline scanning. Retry online.');
+   if(advancedError||backupError)appendMessage('scanStatus',en()?' A download or integrity check failed.':' Falló una descarga o una comprobación de integridad.');
+  }catch(e){
+   if(run.cancelled||signal.aborted)msg('Preparación cancelada. No se modificó la cuenta.','Preparation cancelled. The bill was not changed.');
+   else msg('No se pudo preparar el escaneo sin conexión.','Could not prepare offline scanning.');
+  }finally{finish(run);}
  };
  $('scan').onclick=async()=>{
   if(!photos.length||busy||cropSession||!consentOCR())return;
