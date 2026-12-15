@@ -49,6 +49,18 @@
       ],
       "gitBlob": "98e27db70996a18d3101710d04496eddb96e1799",
       "source": "naptha/tesseract.js-core/tesseract-core-lstm.wasm.js"
+    },
+    "eng.traineddata.gz": {
+      "bytes": 2952873,
+      "integrity": "sha256-RbTLNGckrBd08cNvQvGCuIe82yjr5j5v/5CsQfP8/5E=",
+      "parts": [
+        "eng.traineddata.gz.part-00",
+        "eng.traineddata.gz.part-01",
+        "eng.traineddata.gz.part-02",
+        "eng.traineddata.gz.part-03"
+      ],
+      "gitBlob": "730a6a59010b9440e38dd85f9fe6b6bf0637e6eb",
+      "source": "naptha/tessdata/4.0.0_best_int/eng.traineddata.gz"
     }
   }
 }
