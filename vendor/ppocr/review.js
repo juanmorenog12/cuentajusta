@@ -96,6 +96,9 @@ const BillocateReview=(()=>{
    }else if(field.sig!==d.sig){
     field={sig:d.sig,spans:[],status:'pending',editing:false,draft:'',error:''};
    }
+   // A price edit can introduce a non-divisible quantity even when its own value is unchanged.
+   if(d.mandatory&&!field.mandatory&&field.status!=='pending'){field.status='pending';field.editing=false;}
+   field.mandatory=!!d.mandatory;
    if(d.value===null&&!d.optional)field.status='pending';
    next.set(d.key,field);
   }

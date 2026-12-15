@@ -102,6 +102,12 @@ assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 a=build();highConfidence(a,'2 x Soda 5.01\nSubtotal 5.01\nTax 0.00\nTip 0.00\nTotal 5.01');
 assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 assert.equal(a.state.items.reduce((s,it)=>s+Math.round(Number(it.price)*100),0),501);
+// A formerly clear quantity must become pending when a price edit creates an odd-cent split.
+a=build();highConfidence(a,'2 x Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
+a.state.items[0].price='3.01';a.render();
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assign(a);assert.equal(a.$('copy').disabled,true);
 // I-01 source-level checks. Real mobile bounds/hit testing belongs in the browser audit.
 assert.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('.photoCard .photoThumb{transform:none!important;'));
 assert.ok(extra.includes('if(p.rotation%360!==0&&!p.crop)')&&extra.includes('if(img)drawCropThumbnail(p,img)'));
