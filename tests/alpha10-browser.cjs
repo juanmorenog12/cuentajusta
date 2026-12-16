@@ -23,7 +23,7 @@ const server=http.createServer((req,res)=>{
    const scan=raw=>{BillocateEvidence.save({text:raw,map:Array.from(raw,c=>/\s/.test(c)?null:{photoIndex:0,x0:1,y0:1,x1:10,y1:10,conf:.99,minConf:.99}),photos:[]});BillocateReview.markScan();$('raw').value=raw;};
    const field=k=>$('smart-'+k);
    const click=(box,label)=>{const b=[...box.querySelectorAll('button')].find(x=>x.textContent===label);check(b&&!b.disabled,'Button missing '+label);b.click();};
-   scan('Tea 5.00\nSubtotal 5.00\nTax 0.50\nTotal 5.50');importText();
+   scan('1 Tea 5.00\nSubtotal 5.00\nTax 0.50\nTotal 5.50');importText();
    // Simulated high confidence leaves the price clear; request review before combining.
    click(field('g1-price'),'Verificar');click(field('g1-price'),'Confirmar importe y 1 unidad(es)');
    check(field('g1-price').dataset.state==='confirmed'&&field('g1-qty').dataset.state==='confirmed','combined confirmation');
@@ -36,6 +36,14 @@ const server=http.createServer((req,res)=>{
    return {violations:window.violations||[]};
   });
   assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert.deepEqual(result.violations,[]);
+  // Beta 1.2: adding the same file twice is refused with a message; distinct parts are kept.
+  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64');
+  await page.evaluate(()=>{photos=[];drawPhotos();});
+  const tmp=require('node:fs').mkdtempSync(require('node:path').join(require('node:os').tmpdir(),'dup-')),file=require('node:path').join(tmp,'a.png');require('node:fs').writeFileSync(file,png);
+  await page.setInputFiles('#photo',file);await page.setInputFiles('#photo',file);
+  if(await page.evaluate(()=>photos.length)!==1||!(await page.textContent('#scanStatus')).includes('ya estaba añadida'))throw Error('duplicate photo guard');
+  await page.setInputFiles('#photo',[{name:'b.png',mimeType:'image/png',buffer:png}]);
+  if(await page.evaluate(()=>photos.length)!==2)throw Error('distinct photo rejected');
   console.log('Alpha 10 Chromium: structural and failed-import gates, grouped verification, CSP and no external requests passed.');
  }finally{await b?.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

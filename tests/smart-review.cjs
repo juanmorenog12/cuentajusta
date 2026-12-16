@@ -123,11 +123,21 @@ correct(a,'g1-qty','2');verifyAll(a);assign(a);assert.equal(a.state.items.length
 a=build();highConfidence(a,'2 Fries 7.00\n2 x Soda 6.00\nSubtotal 13.00\nTax 0.00\nTip 0.00\nTotal 13.00');
 assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');assert.equal(field(a,'g2-qty').attrs['data-state'],'clear');
 assert.ok(!a.$('parseStatus').textContent.includes('unidades asignables'));
-// O-01: implicit quantities remain pending but expose the exact row for review.
+// Beta 1.2: a plain single unit (reliable amount is the only number on its row, no
+// quantity or unit-price neighbour) needs no separate confirmation.
 a=build();highConfidence(a,'Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
-assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
+// O-01 / development misses: any other number on or around the row keeps the quantity pending.
+for(const text of ['Fries 7.00\n2 @ 3.50','Fries 2 7.00','Fries 3.50 7.00','Fries 7.00\n($3.50 c/u)','5\nFries 7.00','Fries 7.00\n2 x 3.50']){
+ a=build();highConfidence(a,text+'\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
+ assert.equal(field(a,'g1-qty').attrs['data-state'],'pending',text);
+}
+a=build();highConfidence(a,'Fries 7.00\n2 @ 3.50\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
 assert.ok(button(field(a,'g1-qty'),'Ver fragmento de la factura'));
 assert.ok(field(a,'g1-qty').textContent.includes('Se muestra la línea completa'));
+// Without photo evidence (typed or restored text) nothing becomes clear.
+a=build();a.$('raw').value='Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00';a.review.markScan();a.importText();
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 
 // Alpha 10: semantic risks cannot become clear merely because digits reconcile.
 a=build();highConfidence(a,'Guest 4 12.00\n1 Taco 0.00\nSubtotal 12.00\nTax 1.00\nTip 0.00\nTotal 13.00');
