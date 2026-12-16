@@ -214,3 +214,12 @@ assert.ok(proposal.notes.some(n=>n.startsWith('Total sugerido')));
 const conflict=a.parseReceipt('Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nXYZ 9.50\nTotal 10.00');
 assert.equal(conflict.total,1000);assert.ok(conflict.structureReview);
 console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence, row-level S-01 guard, arithmetic proposals and financial gates passed (mock DOM).');
+// Beta 1.13: "It is 1 dish" merges imported units without changing the amount; it can be undone.
+{a=build();highConfidence(a,'2 Tacos 12.00\nSubtotal 12.00\nTax 0.00\nTip 0.00\nTotal 12.00');
+ assert.equal(a.state.items.length,2);
+ const it=a.state.items[0];it.unitsBefore=2;a.setItemUnits?a.setItemUnits(it,1):a.review.setUnits(it.id,1);
+ assert.equal(a.state.items.length,1);assert.equal(a.state.items[0].price,'12.00');
+ assert.equal(field(a,'g1-qty').attrs['data-state'],'confirmed');
+ a.review.setUnits(a.state.items[0].id,2);assert.equal(a.state.items.length,2);
+ assert.equal(a.state.items.reduce((s,x)=>s+Math.round(Number(x.price)*100),0),1200);
+ console.log('Beta 1.13 unit merge/split passed.');}
