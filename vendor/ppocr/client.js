@@ -36,7 +36,7 @@
    const channel=new MessageChannel();let timer;
    const finish=ok=>{clearTimeout(timer);channel.port1.close();resolve(ok);};
    timer=setTimeout(()=>finish(false),1500);
-   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-alpha11');
+   channel.port1.onmessage=e=>finish(e.data==='billocate-offline-v0.20-beta1');
    try{worker.postMessage({type:'BILLOCATE_OFFLINE_VERSION'},[channel.port2]);}catch{finish(false);}
   });
  }

@@ -115,3 +115,9 @@ Development results (60):
 Median 5.5 s per photo; renderer peak 440-900 MB per scan on development photos. 12 MP-like photos (6, upscaled to 4032 px): detector at 1600 px, WASM 331 MB (415 MB for square 2200 px pages), renderer peak 0.9-1.04 GB; 12 consecutive scans plateau at ~0.7 GB renderer RSS after the first three (no linear growth). Juan's 10 private receipts, local only, aggregate: 61/63 line amounts, 8/10 totals, 0 green wrong values, 0 exports without confirmation.
 
 Open for Beta / v1.0: real iPhone and Android memory and stability; official PaddlePaddle provenance check (the verification script must run on a machine that can reach bcebos/Hugging Face; this environment blocks those hosts); blind evaluation last.
+
+## Beta 1 (frozen code 0e9a469, labels only)
+
+Validation v2 (20 new US receipts, 17 unseen template families, 87 lines) was run once on the frozen Alpha 11 commit 0e9a469 and is now consumed. Aggregates only: line amounts 80/87, quantities 79/87, printed total 16/20, tax 16/20, monetary-complete 3/20, fully correct 1/20, 24 extra non-item lines (summary, payment and order-mode labels imported as products, all left pending), 0 financially wrong values without alert (the only scorer-level miss was a printed "Discount 0.00", value $0.00), 0 exports without individual confirmation, FP rate 89.4%, 17.6 interventions per receipt, median 5.6 s, 0 external requests. Safety generalizes; parser coverage of unseen summary labels does not, which increases manual work but not financial risk. The blind partition remains untouched for the v1.0 decision.
+
+Beta 1 differs from 0e9a469 only in visible version labels and service-worker cache/offline version names (`v0.20-beta1`), so installed alpha caches are replaced. It must be served from a separate origin path, never from the public RC2 site.
