@@ -88,10 +88,10 @@ assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
 assign(a);assert.equal(a.$('copy').disabled,true);assert.equal(a.$('shareBill').disabled,true);
 correct(a,'g1-qty','1');assert.equal(a.state.items.length,1);assert.equal(a.state.items[0].price,'5.99');assert.equal(a.$('printedTotal').value,'5.99');
 verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
-// Even a small ambiguous quantity triggers the warning independently of odd-cent division or large quantity.
+// Beta 1.11: a clearly read small "2 Name" quantity on a reconciled bill is accepted; the user can still reopen it.
 a=build();highConfidence(a,'2 Soda 6.00\nSubtotal 6.00\nTax 0.00\nTip 0.00\nTotal 6.00');
-assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
-assign(a);assert.equal(a.$('copy').disabled,true);
+assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
+click(field(a,'g1-qty'),'Marcar para revisar');assign(a);assert.equal(a.$('copy').disabled,true);
 click(field(a,'g1-qty'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,true);
 assert.equal(field(a,'printedTotal').attrs['data-state'],'pending');
 click(field(a,'printedTotal'),'Correcto');assign(a);assert.equal(a.$('copy').disabled,false);
@@ -123,8 +123,15 @@ assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');
 click(field(a,'g1-qty'),'Marcar para revisar');correct(a,'g1-qty','2');verifyAll(a);assign(a);assert.equal(a.state.items.length,2);assert.equal(a.$('copy').disabled,false);
 // N-01: localize exact warnings without suppressing the independent high-qty/odd-cent rules.
 a=build();highConfidence(a,'2 Fries 7.00\n2 x Soda 6.00\nSubtotal 13.00\nTax 0.00\nTip 0.00\nTotal 13.00');
-assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');assert.equal(field(a,'g2-qty').attrs['data-state'],'clear');
+// Beta 1.11: a clearly read "2 Name" prefix on a reconciled bill is accepted.
+assert.equal(field(a,'g1-qty').attrs['data-state'],'clear');assert.equal(field(a,'g2-qty').attrs['data-state'],'clear');
 assert.ok(!a.$('parseStatus').textContent.includes('unidades asignables'));
+// ...but stays pending when that digit is not read clearly, or the bill does not reconcile.
+{const raw='2 Fries 7.00\n2 x Soda 6.00\nSubtotal 13.00\nTax 0.00\nTip 0.00\nTotal 13.00';a=build();
+ a.evidence.save({text:raw,photos:[],map:Array.from(raw,(ch,i)=>/\s/.test(ch)?null:{photoIndex:0,x0:10,y0:10,x1:20,y1:20,conf:i===0?.6:.999,minConf:i===0?.6:.999})});importScan(a,raw);
+ assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');}
+a=build();highConfidence(a,'2 Fries 7.00\n2 x Soda 6.00\nSubtotal 13.00\nTax 0.00\nTip 0.00\nTotal 14.00');
+assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 // Beta 1.2: a plain single unit (reliable amount is the only number on its row, no
 // quantity or unit-price neighbour) needs no separate confirmation.
 a=build();highConfidence(a,'Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
