@@ -152,7 +152,8 @@ assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
 a=build();highConfidence(a,'Guest 4 12.00\n1 Taco 0.00\nSubtotal 12.00\nTax 1.00\nTip 0.00\nTotal 13.00');
 assert.equal(a.state.items.some(x=>x.name==='Guest 4'),false);
 assert.equal(field(a,'receipt-layout').attrs['data-state'],'pending');
-assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
+// Beta 1.14: the structural doubt is one whole-receipt check; readable fields are not re-flagged.
+assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
 assign(a);assert.equal(a.$('copy').disabled,true);
 assert.equal(button(field(a,'receipt-layout'),'Correcto'),null);
 assert.ok(button(field(a,'receipt-layout'),'Revisé toda la factura'));
@@ -202,7 +203,9 @@ a=riskScan('2 x Tea 5.00\nTHANK YOU\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTot
 assert.equal(field(a,'receipt-layout'),null);
 // A flagged amount that no imported field explains falls back to the whole-receipt review.
 a=riskScan('2 x Tea 5.00\nCHANGE 3.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[1]);
-for(const k of ['receipt-layout','g1-price','g2-price','tax','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
+for(const k of ['receipt-layout','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
+// Beta 1.14: one whole-receipt check instead of every field.
+assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
 assign(a);assert.ok(a.$('copy').disabled);
 // Without flagged rows the guard adds nothing.
 a=riskScan('2 x Tea 5.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[]);
@@ -223,3 +226,8 @@ console.log('Smart Review integration: confirmation, corrections, invalid money,
  a.review.setUnits(a.state.items[0].id,2);assert.equal(a.state.items.length,2);
  assert.equal(a.state.items.reduce((s,x)=>s+Math.round(Number(x.price)*100),0),1200);
  console.log('Beta 1.13 unit merge/split passed.');}
+// Beta 1.14: "$" read as "S" in a price column, and category summaries are not items.
+{a=build();highConfidence(a,'Mashed Potatoes      S12.00\n2 x Espresso      S10.00\nSize S 3.00\nFood Total  S15.00\nAlcohol Total  $10.00\nTotal bebidas  $10.00\nSub Total   $25.00\nTax   $0.00\nTotal   S25.00');
+ assert.deepEqual(a.state.items.map(x=>[x.name,x.price]),[['Mashed Potatoes','12.00'],['Espresso (1/2)','5.00'],['Espresso (2/2)','5.00'],['Size S','3.00']]);
+ assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
+ console.log('Beta 1.14 S-as-dollar and category summaries passed.');}

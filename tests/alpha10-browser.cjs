@@ -28,7 +28,7 @@ const server=http.createServer((req,res)=>{
    click(field('g1-price'),'Marcar para revisar');click(field('g1-qty'),'Marcar para revisar');click(field('g1-price'),'Confirmar importe y 1 unidad(es)');
    check(field('g1-price').dataset.state==='confirmed'&&field('g1-qty').dataset.state==='confirmed','combined confirmation');
    scan('Guest 2 12.00\nTaco 0.00\nSubtotal 12.00\nTax 1.00\nTotal 13.00');importText();
-   check(field('receipt-layout').dataset.state==='pending'&&field('g1-price').dataset.state==='pending','structural risk');
+   check(field('receipt-layout').dataset.state==='pending'&&$('reviewed').disabled,'structural risk');
    click(field('receipt-layout'),'Revisé toda la factura');items[0].price='12.00';render();check(field('receipt-layout').dataset.state==='pending','layout reopened');
    scan('Guest 3 12.00\nSubtotal 12.00\nTax 1.00\nTotal 13.00');importText();$('reviewed').checked=true;render();
    check($('reviewed').disabled&&$('copy').disabled,'failed import gate');
