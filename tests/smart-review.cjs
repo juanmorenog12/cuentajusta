@@ -5,7 +5,7 @@ const extra=['evidence.js','review.js'].map(n=>fs.readFileSync(path.join(root,'v
 const anchor='+scripts[1]+"\\nreturn {';
 const instrumented=harness.replace(anchor,'+scripts[1]+"\\n"+extra+"\\nreturn {review:BillocateReview,evidence:BillocateEvidence,');
 assert.notEqual(instrumented,harness);
-const build=()=>new Function('require','__dirname','extra',instrumented+'\nreturn api;')(require,__dirname,extra);
+let lastA=null;const build=()=>(lastA=new Function('require','__dirname','extra',instrumented+'\nreturn api;')(require,__dirname,extra));
 const find=(root,predicate)=>{
  if(predicate(root))return root;
  for(const n of root.children||[]){if(n&&typeof n==='object'){const got=find(n,predicate);if(got)return got;}}
@@ -14,12 +14,17 @@ const find=(root,predicate)=>{
 const button=(n,t)=>find(n,x=>x.tagName==='button'&&x.textContent===t);
 const fields=a=>a.$('smartReview').children.filter(x=>x.attrs?.['data-state']==='pending');
 const field=(a,key)=>find(a.$('smartReview'),x=>x.attrs?.id==='smart-'+key);
-const click=(node,t)=>{const b=button(node,t);assert.ok(b&&!b.disabled,'missing '+t);b.onclick();};
+// Beta 1.16: a product's amount and quantity share one card with one "Correct" and per-value "Fix" buttons.
+const cardOf=n=>{const m=n?.attrs?.id?.match(/^smart-(g\d+)-(?:price|qty)$/);return m&&lastA?field(lastA,'item-'+m[1]):null;};
+const btnFor=(node,t)=>{let b=button(node,t);const c=cardOf(node);
+ if(!b&&c)b=button(c,t)||(/^(?:Correcto|Confirmar importe y)/.test(t)?button(c,'Correcto')||button(c,'Correcto (importe y cantidad)'):null)||(t==='Incorrecto'?button(node,'Corregir importe')||button(node,'Corregir cantidad'):null);
+ return b;};
+const click=(node,t)=>{const b=btnFor(node,t);assert.ok(b&&!b.disabled,'missing '+t);b.onclick();};
 function verifyAll(a){
  let guard=0;
  while(fields(a).length){
   assert.ok(++guard<100,'review loop');
-  const row=fields(a)[0],yes=button(row,'Correcto')||button(row,'No figura en la factura');
+  const row=fields(a)[0],yes=button(row,'Correcto')||button(row,'Correcto (importe y cantidad)')||button(row,'No figura en la factura');
   assert.ok(yes&&!yes.disabled,'field cannot be confirmed');yes.onclick();
  }
  assert.equal(a.review.pendingCount(),0);
@@ -39,7 +44,7 @@ verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
 a.state.items[0].price='3.50';a.render();assert.equal(a.$('copy').disabled,true);assert.ok(a.review.pendingCount()>0);
 correct(a,'g1-price','3.51');assert.equal(a.state.items[0].price,'3.51');assert.equal(a.$('printedSub').value,'5.49');assert.equal(a.$('printedTotal').value,'5.99');assert.equal(a.review.pendingCount(),0);
 assign(a);assert.equal(a.$('copy').disabled,true,'confirmed mismatch must not export');
-click(field(a,'g1-price'),'Marcar para revisar');correct(a,'g1-price','3.49');assign(a);assert.equal(a.$('copy').disabled,false);
+click(field(a,'g1-price'),'Marcar para revisar');correct(a,'g1-price','3.49');verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
 click(field(a,'g1-price'),'Marcar para revisar');correct(a,'g1-price','-1.00');assert.equal(a.state.items[0].price,'3.49');assert.ok(a.review.pendingCount());click(field(a,'g1-price'),'Cancelar');verifyAll(a);
 a=build();importScan(a,'2 x Soda 5.01\nBread 2.00\nSubtotal 7.01\nTotal 7.01');
 assert.equal(a.state.items.length,3);a.state.items.forEach(it=>it.assigned=[a.state.people[0].id]);correct(a,'g1-qty','3');
@@ -53,8 +58,8 @@ a=build();const raw='1 Soda 3.49\n1 Bread 3.49\nSubtotal 6.98\nTax 0.00\nTip 0.0
 const low=raw.indexOf('3.49');
 const map=Array.from(raw,(ch,i)=>/\s/.test(ch)?null:{photoIndex:i<=low+3?0:1,x0:10,y0:10,x1:20,y1:20,conf:.99,minConf:i>=low&&i<low+4?.6:.99});
 a.evidence.save({text:raw,map,photos:[]});importScan(a,raw);
-assert.equal(field(a,'g1-price').attrs['data-state'],'pending');assert.equal(field(a,'g2-price').attrs['data-state'],'clear');assert.ok(button(field(a,'g1-price'),'Ver fragmento de la factura'));
-a.evidence.clear();assert.equal(field(a,'g2-price').attrs['data-state'],'pending');assert.equal(button(field(a,'g1-price'),'Ver fragmento de la factura'),null);
+assert.equal(field(a,'g1-price').attrs['data-state'],'pending');assert.equal(field(a,'g2-price').attrs['data-state'],'clear');assert.ok(button(field(a,'item-g1'),'Ver fragmento de la factura'));
+a.evidence.clear();assert.equal(field(a,'g2-price').attrs['data-state'],'pending');assert.equal(button(field(a,'item-g1'),'Ver fragmento de la factura'),null);
 a=build();importScan(a,'Soda 3.49\nSubtotal 3.49');assert.equal(button(field(a,'printedTotal'),'Correcto').disabled,true);correct(a,'printedTotal','3.49');verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
 
 // Signed charges and explicit changes to a printed reference must remain independent.
@@ -68,7 +73,7 @@ click(field(a,feeKey),'Marcar para revisar');correct(a,feeKey,'2.00');assign(a);
 a.$('hasFees').value='no';a.render();assert.ok(field(a,'structure'));assert.ok(a.review.pendingCount());assign(a);assert.equal(a.$('copy').disabled,true);
 // A detached confirmation control cannot verify a changed value.
 a=build();importScan(a,'Soda 3.49\nSubtotal 3.49\nTotal 3.49');
-const stale=button(field(a,'g1-price'),'Correcto');
+const stale=btnFor(field(a,'g1-price'),'Correcto');
 a.state.items[0].price='3.50';a.render();stale.onclick();
 assert.equal(field(a,'g1-price').attrs['data-state'],'pending');
 
@@ -83,7 +88,7 @@ a=build();
 highConfidence(a,'7 Corona 5.99\nSubtotal 5.99\nTax 0.00\nTip 0.00\nTotal 5.99');
 assert.equal(a.state.items.length,7);
 assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
-assert.ok(field(a,'g1-qty').textContent.includes('Cantidad que requiere verificación independiente'));
+assert.ok(field(a,'item-g1').textContent.includes('Cantidad que requiere verificación independiente'));
 assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
 assign(a);assert.equal(a.$('copy').disabled,true);assert.equal(a.$('shareBill').disabled,true);
 correct(a,'g1-qty','1');assert.equal(a.state.items.length,1);assert.equal(a.state.items[0].price,'5.99');assert.equal(a.$('printedTotal').value,'5.99');
@@ -142,8 +147,8 @@ for(const text of ['Fries 7.00\n2 @ 3.50','Fries 2 7.00','Fries 3.50 7.00','Frie
  assert.equal(field(a,'g1-qty').attrs['data-state'],'pending',text);
 }
 a=build();highConfidence(a,'Fries 7.00\n2 @ 3.50\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00');
-assert.ok(button(field(a,'g1-qty'),'Ver fragmento de la factura'));
-assert.ok(field(a,'g1-qty').textContent.includes('Se muestra la línea completa'));
+assert.ok(button(field(a,'item-g1'),'Ver fragmento de la factura'));
+assert.ok(field(a,'item-g1').textContent.includes('Se muestra la línea completa'));
 // Without photo evidence (typed or restored text) nothing becomes clear.
 a=build();a.$('raw').value='Fries 7.00\nSubtotal 7.00\nTax 0.00\nTip 0.00\nTotal 7.00';a.review.markScan();a.importText();
 assert.equal(field(a,'g1-qty').attrs['data-state'],'pending');
@@ -164,7 +169,7 @@ const restored=build();restored.storage.set('cuenta-justa-draft-v1',JSON.stringi
 assert.equal(field(restored,'receipt-layout').attrs['data-state'],'pending');
 // Explicit combined confirmation validates both values, never changes either.
 a=build();importScan(a,'Tea 5.00\nSubtotal 5.00\nTax 0.50\nTotal 5.50');
-const combined=button(field(a,'g1-price'),'Confirmar importe y 1 unidad(es)');assert.ok(combined);
+const combined=btnFor(field(a,'g1-price'),'Confirmar importe y 1 unidad(es)');assert.ok(combined);
 combined.onclick();assert.equal(field(a,'g1-price').attrs['data-state'],'confirmed');assert.equal(field(a,'g1-qty').attrs['data-state'],'confirmed');
 assert.equal(a.state.items[0].price,'5.00');assert.equal(a.state.items[0].qty,1);
 a.state.items[0].price='5.01';a.render();combined.onclick();
@@ -194,9 +199,9 @@ a=riskScan('2 x Tea 5.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[0
 assert.equal(field(a,'receipt-layout'),null);
 for(const k of ['g1-price','g1-qty','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
 for(const k of ['g2-price','g2-qty','tax'])assert.equal(field(a,k).attrs['data-state'],'clear');
-assert.ok(find(field(a,'g1-price'),x=>x.tagName==='small'&&/pertenece a este producto/.test(x.textContent)));
+assert.ok(find(field(a,'item-g1'),x=>x.tagName==='small'&&/pertenece a este producto/.test(x.textContent)));
 assign(a);assert.ok(a.$('copy').disabled);
-click(field(a,'g1-price'),'Correcto');click(field(a,'g1-qty'),'Correcto');assign(a);assert.ok(a.$('copy').disabled);
+click(field(a,'g1-price'),'Correcto');assign(a);assert.ok(a.$('copy').disabled);
 verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
 // A flagged row that no imported field explains falls back to the whole-receipt review.
 a=riskScan('2 x Tea 5.00\nTHANK YOU\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[1]);

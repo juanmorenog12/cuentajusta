@@ -25,7 +25,7 @@ const server=http.createServer((req,res)=>{
    const click=(box,label)=>{const b=[...box.querySelectorAll('button')].find(x=>x.textContent===label);check(b&&!b.disabled,'Button missing '+label);b.click();};
    scan('1 Tea 5.00\nSubtotal 5.00\nTax 0.50\nTotal 5.50');importText();
    // Simulated high confidence leaves the price clear; request review before combining.
-   click(field('g1-price'),'Marcar para revisar');click(field('g1-qty'),'Marcar para revisar');click(field('g1-price'),'Confirmar importe y 1 unidad(es)');
+   click(field('item-g1'),'Marcar para revisar');click(field('item-g1'),'Correcto (importe y cantidad)');
    check(field('g1-price').dataset.state==='confirmed'&&field('g1-qty').dataset.state==='confirmed','combined confirmation');
    scan('Guest 2 12.00\nTaco 0.00\nSubtotal 12.00\nTax 1.00\nTotal 13.00');importText();
    check(field('receipt-layout').dataset.state==='pending'&&$('reviewed').disabled,'structural risk');
