@@ -18,10 +18,10 @@ const BillocateEvidence=(()=>{
  function originalBox(box,g){
   if(!box||!g||![box.x0,box.x1,box.y0,box.y1,box.conf,box.minConf].every(Number.isFinite)||box.x0<0||box.y0<0||box.x1>g.width||box.y1>g.height||box.x0>box.x1||box.y0>box.y1||box.minConf<0||box.minConf>1||box.conf<0||box.conf>1)return null;
   const p=[inversePoint(box.x0,box.y0,g),inversePoint(box.x1,box.y0,g),inversePoint(box.x1,box.y1,g),inversePoint(box.x0,box.y1,g)];
-  return {x0:Math.min(...p.map(v=>v.x)),y0:Math.min(...p.map(v=>v.y)),x1:Math.max(...p.map(v=>v.x)),y1:Math.max(...p.map(v=>v.y)),conf:box.conf,minConf:box.minConf};
+  return {x0:Math.min(...p.map(v=>v.x)),y0:Math.min(...p.map(v=>v.y)),x1:Math.max(...p.map(v=>v.x)),y1:Math.max(...p.map(v=>v.y)),conf:box.conf,minConf:box.minConf,...(box.risk===true?{risk:true}:{})};
  }
  async function preparePhoto(file,rotation,crop){
-  const im=await decodePhoto(file),g=geometry(im.naturalWidth,im.naturalHeight,rotation,crop),canvas=drawCroppedImage(im,rotation,crop,2200),ctx=canvas.getContext('2d');
+  const im=await decodePhoto(file),g=geometry(im.naturalWidth,im.naturalHeight,rotation,crop),canvas=drawCroppedImage(im,rotation,crop,2200),ctx=canvas.getContext('2d');releasePhoto(im);
   ctx.setTransform(1,0,0,1,0,0);const data=ctx.getImageData(0,0,canvas.width,canvas.height),d=data.data;
   // Exactly the RC2 grayscale and contrast transform. Do not apply it twice.
   for(let i=0;i<d.length;i+=4){let y=.299*d[i]+.587*d[i+1]+.114*d[i+2];y=Math.max(0,Math.min(255,(y-128)*1.18+128));d[i]=d[i+1]=d[i+2]=y;}
@@ -69,7 +69,7 @@ const BillocateEvidence=(()=>{
   // Every non-whitespace character must have evidence; never assign a different occurrence by matching value.
   if(chars.some((b,i)=>!b&&!/\s/.test(text[i])))return null;
   const boxes=chars.filter(Boolean);if(!boxes.length||new Set(boxes.map(x=>x.photoIndex)).size!==1)return null;
-  return {text,photoIndex:boxes[0].photoIndex,minConf:Math.min(...boxes.map(x=>x.minConf)),meanConf:boxes.reduce((s,x)=>s+x.conf,0)/boxes.length,x0:Math.min(...boxes.map(x=>x.x0)),y0:Math.min(...boxes.map(x=>x.y0)),x1:Math.max(...boxes.map(x=>x.x1)),y1:Math.max(...boxes.map(x=>x.y1))};
+  return {text,photoIndex:boxes[0].photoIndex,minConf:Math.min(...boxes.map(x=>x.minConf)),meanConf:boxes.reduce((s,x)=>s+x.conf,0)/boxes.length,x0:Math.min(...boxes.map(x=>x.x0)),y0:Math.min(...boxes.map(x=>x.y0)),x1:Math.max(...boxes.map(x=>x.x1)),y1:Math.max(...boxes.map(x=>x.y1)),risk:boxes.some(x=>x.risk===true)};
  }
  return {clear,get,save,geometry,inversePoint,originalBox,preparePhoto,pageLines,merge,span};
 })();

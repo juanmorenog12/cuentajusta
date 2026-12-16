@@ -23,3 +23,11 @@ assert.equal(tilted.associationRisk,true);
 assert.equal(tilted.text.trim().split('\n').length,1);
 assert.equal(tilted.map.length,tilted.text.length);
 assert.equal(o.associationRisk,false);
+// S-01 marks only the rows that hold the ambiguous amount or one of its candidate partners.
+const marked=tilted.map.filter(c=>c&&c.risk).length;
+assert.ok(marked>0&&tilted.map.every(c=>!c||c.risk===true));
+assert.ok(o.map.every(c=>!c||!c.risk));
+const mixed=api.toRows([...inclined,box('TAX',0,300),box('0.50',40,300)]);
+const mixedLines=mixed.text.split('\n');let pos=0;const riskyLines=mixedLines.map(l=>{const r=mixed.map.slice(pos,pos+l.length).some(c=>c&&c.risk);pos+=l.length+1;return [l.trim(),r];});
+assert.deepEqual(riskyLines.filter(x=>x[0]),[['COFFEE              3.49',true],['TAX 0.50',false]]);
+console.log('S-01 row-level association markers passed.');

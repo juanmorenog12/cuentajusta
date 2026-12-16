@@ -134,15 +134,20 @@ function toRows(items){
   if(best)best.its.push(it);else rows.push({its:[it]});}
  const key=r=>{const ref=r.its.reduce((a,b)=>((b.rw||0)>(a.rw||0)?b:a));return ref.cy_-g*ref.cx_;};
  rows.sort((a,b)=>key(a)-key(b));
+ // S-01: an amount whose row partner differs between the horizontal and the tilted
+ // grouping is ambiguous. Mark the rows of that amount and of both candidate partners.
+ const baseline=partners(horizontalRows(items)),tilted=partners(rows),riskIds=new Set();
+ for(const [id,names] of tilted){
+  const before=baseline.get(id);if(before===names)continue;
+  riskIds.add(id);for(const set of [before,names])if(set)for(const n of set.split(','))riskIds.add(Number(n));
+ }
  const x0=Math.min(...its.map(i=>i.x0)),cws=its.map(i=>(i.x1-i.x0)/Math.max(1,i.text.length)).sort((a,b)=>a-b),cw=cws[cws.length>>1]||10;
  let text='';const map=[];
- rows.forEach(r=>{let line='';const lm=[];
+ rows.forEach(r=>{let line='';const lm=[],risky=r.its.some(x=>riskIds.has(x.id));
   for(const it of r.its.sort((a,b)=>a.x0-b.x0)){const col=Math.round((it.x0-x0)/cw),pad=Math.max(line?1:0,col-line.length);
-   line+=' '.repeat(pad);for(let p=0;p<pad;p++)lm.push(null);for(let k=0;k<it.text.length;k++)lm.push(it.chars[k]||null);line+=it.text;}
+   line+=' '.repeat(pad);for(let p=0;p<pad;p++)lm.push(null);for(let k=0;k<it.text.length;k++){const c=it.chars[k]||null;lm.push(c&&risky?{...c,risk:true}:c);}line+=it.text;}
   const t=line.trimEnd();text+=t+'\n';map.push(...lm.slice(0,t.length),null);});
- const baseline=partners(horizontalRows(items)),tilted=partners(rows);
- const associationRisk=[...tilted].some(([id,names])=>baseline.get(id)!==names);
- return {text,map,associationRisk};
+ return {text,map,associationRisk:riskIds.size>0};
 }
 function disposeTensor(x){try{x?.dispose?.();}catch{}}
 async function detect(canvas,limit){

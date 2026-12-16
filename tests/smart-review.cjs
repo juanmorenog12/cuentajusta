@@ -164,19 +164,34 @@ const good=a.parseReceipt(table);assert.deepEqual(good.items.map(x=>[x.name,x.pr
 const wrong=a.parseReceipt(table.replace('TOTAL 11.50','TOTAL 15.50'));assert.ok(!wrong.items.some(x=>x.name==='Cake'));
 const gratuity=a.parseReceipt('Tea 10.00\n15% Gratuity 1.50\nTotal 11.50');assert.equal(gratuity.tip,150);assert.ok(gratuity.structureReview);
 assert.equal(a.parseReceipt('Tea 10.00\nTotal 10.00\n15% Gratuity 1.50').tip,0);
-console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence and financial gates passed (mock DOM).');
-// A disagreement about row partners must block even an exactly reconciled scan.
-a=build();
-{
- const raw='Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50';
- a.evidence.save({text:raw,associationRisk:true,photos:[],map:Array.from(raw,ch=>/\s/.test(ch)?null:{photoIndex:0,x0:1,y0:1,x1:2,y1:2,conf:.999,minConf:.999})});
- importScan(a,raw);
- for(const k of ['receipt-layout','g1-price','g2-price','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
- assign(a);assert.ok(a.$('copy').disabled);
-}
+// S-01: an ambiguous row partner blocks only the affected rows when every flagged row is traced.
+const riskScan=(raw,risky)=>{
+ const a=build();let line=0;
+ a.evidence.save({text:raw,associationRisk:true,photos:[],map:Array.from(raw,ch=>{if(ch==='\n'){line++;return null;}return /\s/.test(ch)?null:{photoIndex:0,x0:1,y0:1,x1:2,y1:2,conf:.999,minConf:.999,...(risky.includes(line)?{risk:true}:{})};})});
+ importScan(a,raw);return a;
+};
+a=riskScan('2 x Tea 5.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[0]);
+assert.equal(field(a,'receipt-layout'),null);
+for(const k of ['g1-price','g1-qty','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
+for(const k of ['g2-price','g2-qty','tax'])assert.equal(field(a,k).attrs['data-state'],'clear');
+assert.ok(find(field(a,'g1-price'),x=>x.tagName==='small'&&/pertenece a este producto/.test(x.textContent)));
+assign(a);assert.ok(a.$('copy').disabled);
+click(field(a,'g1-price'),'Correcto');click(field(a,'g1-qty'),'Correcto');assign(a);assert.ok(a.$('copy').disabled);
+verifyAll(a);assign(a);assert.equal(a.$('copy').disabled,false);
+// A flagged row that no imported field explains falls back to the whole-receipt review.
+a=riskScan('2 x Tea 5.00\nTHANK YOU\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[1]);
+assert.equal(field(a,'receipt-layout'),null);
+// A flagged amount that no imported field explains falls back to the whole-receipt review.
+a=riskScan('2 x Tea 5.00\nCHANGE 3.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[1]);
+for(const k of ['receipt-layout','g1-price','g2-price','tax','printedTotal'])assert.equal(field(a,k).attrs['data-state'],'pending');
+assign(a);assert.ok(a.$('copy').disabled);
+// Without flagged rows the guard adds nothing.
+a=riskScan('2 x Tea 5.00\n2 x Cake 4.00\nSubtotal 9.00\nTax 0.50\nTotal 9.50',[]);
+assert.equal(field(a,'receipt-layout'),null);assert.equal(field(a,'g1-price').attrs['data-state'],'clear');
 a=build();a.review.markScan();
 const proposal=a.parseReceipt('Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nXYZ 9.50');
 assert.equal(proposal.total,950);assert.ok(proposal.reviewRequired);
 assert.ok(proposal.notes.some(n=>n.startsWith('Total sugerido')));
 const conflict=a.parseReceipt('Tea 5.00\nCake 4.00\nSubtotal 9.00\nTax 0.50\nXYZ 9.50\nTotal 10.00');
 assert.equal(conflict.total,1000);assert.ok(conflict.structureReview);
+console.log('Smart Review integration: confirmation, corrections, invalid money, quantity allocation, draft re-review, distinct evidence, row-level S-01 guard, arithmetic proposals and financial gates passed (mock DOM).');

@@ -86,3 +86,32 @@ Based on 5cc496e. No model or confidence threshold changes. Detection uses a 160
 Development only, 60 photos, local Node WASM + @napi-rs/canvas with mock DOM Smart Review. 212/232 prices, 58/60 totals, 38/60 financially correct, 37/60 complete, zero detected incorrect clear fields and zero exports without individual confirmation. Estimated 12.25 interventions per receipt. Replaying the supplied Chromium boxes instead yielded 214/232 prices and 39/60 financially correct. Neither is a browser run of this build. Review load remains high. No validation v2 or blind data used.
 
 Next developer should run both browser suites and the development set in Chromium, verify both confirmation paths, rotated evidence, offline behavior and mobile stability. Resolve release blockers only. Keep validation v2 sealed until the candidate commit is frozen and keep blind evaluation for the final release decision.
+
+## Alpha 11 closure (Claude, development lead)
+
+Base 1e6380a, no model, threshold or financial-engine change. All figures are development-only (60 receipts, real Chromium, the app's own scan button and Smart Review, one fresh browser per receipt, 0 external requests). Validation v2 and blind data were not used for any decision.
+
+Review of the handoff: E-01 (per-box orientation, rotated recognition crop, rotated evidence boxes), E-02 (arithmetic subtotal/total proposals, scan-only, never overwrite a printed reference, disagreement forces review) and the mandatory paid-total confirmation were verified as implemented. No regression or financial error was found.
+
+Changes:
+- S-01 localized. The worker marks only the rows that contain an amount whose row partner differs between the horizontal and the tilted grouping, plus the rows of both candidate partners. Fields traced to those rows stay pending with a row excerpt and a specific prompt. If any flagged row with an amount is not traced to an imported field, the whole-receipt review is kept. A flagged name row without an amount cannot hide a wrong value: its amount is either on a flagged traced row or missing, which reconciliation reports.
+- E-03 main thread: decoded full-size photos are released right after the bounded canvas is drawn (scan, thumbnails, crop dialog), and receipt excerpts decode each photo once per click instead of once per highlighted token. Resized `createImageBitmap` was rejected: EXIF orientation with resizing is not consistent across WebKit/Firefox, and a wrong orientation would corrupt evidence geometry. In desktop Chromium this produced no measurable RSS change; its purpose is iOS (WebKit 302801) and must be checked on a real iPhone.
+
+Development results (60):
+
+| Metric | Alpha 10 (5cc496e) | Alpha 11 handoff (1e6380a) | Alpha 11 closure |
+|---|---:|---:|---:|
+| Correct line amounts / 232 | 192 | 214 | 214 |
+| Correct quantities / 232 | 202 | 213 | 213 |
+| Correct printed total / 60 | 56 | 58 | 58 |
+| Monetary-complete / 60 | 27 | 39 | 39 |
+| Fully correct / 60 | 25 | 38 | 38 |
+| Incorrect fields without alert (FN) | 0 | 0 | 0 |
+| Correct fields flagged (FP rate) | 73.1% | 82.4% | 77.4% |
+| Interventions per receipt (mean) | 12.1 | 12.2 | 11.4 |
+| Receipts with whole-receipt review | 22 | 30 | 17 |
+| Exportable without individual confirmation | — | 0 | 0 |
+
+Median 5.5 s per photo; renderer peak 440-900 MB per scan on development photos. 12 MP-like photos (6, upscaled to 4032 px): detector at 1600 px, WASM 331 MB (415 MB for square 2200 px pages), renderer peak 0.9-1.04 GB; 12 consecutive scans plateau at ~0.7 GB renderer RSS after the first three (no linear growth). Juan's 10 private receipts, local only, aggregate: 61/63 line amounts, 8/10 totals, 0 green wrong values, 0 exports without confirmation.
+
+Open for Beta / v1.0: real iPhone and Android memory and stability; official PaddlePaddle provenance check (the verification script must run on a machine that can reach bcebos/Hugging Face; this environment blocks those hosts); blind evaluation last.
