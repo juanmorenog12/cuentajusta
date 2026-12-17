@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "Billocate: Bill Splitter",
-  "short_name": "Billocate",
-  "description": "Scan receipts and split bills privately. Your bill. Your share.",
-  "lang": "en",
+  "name": "Cuenta Justa — Smart Scan",
+  "short_name": "Cuenta Justa",
+  "description": "Reparte facturas y gastos compartidos.",
+  "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

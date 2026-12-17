@@ -1,7 +1,7 @@
 // Real Chromium smoke test: no external npm packages or CDN traffic.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
 const root=path.join(__dirname,'..'),profile=fs.mkdtempSync(path.join(os.tmpdir(),'cj-ocr-'));
-const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.wasm':'application/wasm','.png':'image/png','.webmanifest':'application/manifest+json'};
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webmanifest':'application/manifest+json'};
 const server=http.createServer((req,res)=>{
  const u=new URL(req.url,'http://127.0.0.1');
  if(u.pathname==='/slow-test'){res.writeHead(200,{'Content-Type':'application/octet-stream'});let count=0;const timer=setInterval(()=>{res.write('a');if(++count===6){clearInterval(timer);res.end();}},100);res.on('close',()=>clearInterval(timer));return;}
@@ -36,45 +36,28 @@ async function run(){
   const stream=await evaluate("(async()=>{let n=0;await streamOCRPart('/slow-test',new AbortController().signal,b=>n+=b.length,300);let stalled=false;try{await streamOCRPart('/stall-test',new AbortController().signal,()=>{},300);}catch(e){stalled=e.message.includes('no se recibieron datos');}return {n,stalled};})()");
   assert.deepEqual(stream,{n:6,stalled:true});console.log('Streaming inactivity and slow active transfer OK');
   await evaluate("document.getElementById('prepareOCR').click();true");
-  await eventually(async()=>await idle()&&(await status()).includes('Escaneo sin conexión preparado: motor avanzado y respaldo'),'verified offline preparation',420000);
+  await eventually(async()=>await idle()&&(await status()).includes('OCR preparado sin conexión'),'verified offline preparation',120000);
   console.log('All selected OCR resources verified and cached');
   const keys=await evaluate("(async()=>{const c=await caches.open(ocrCacheName());return (await c.keys()).map(r=>r.url);})()");
   assert.equal(keys.length,5);assert.ok(keys.every(k=>k.startsWith(url+'vendor/ocr/')));
-  const advancedCache='billocate-ppocr-assets:1:'+url+'vendor/ppocr/';
-  const advancedKeys=await evaluate("(async()=>{const c=await caches.open("+JSON.stringify(advancedCache)+");return (await c.keys()).map(r=>r.url);})()");
-  assert.equal(advancedKeys.length,6);assert.ok(advancedKeys.every(k=>k.startsWith(url+'vendor/ppocr/assets/')));
   // Stop the origin server entirely, reload, and scan a newly created PNG.
   await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
   await send('Page.reload');
-  await eventually(()=>evaluate("document.readyState==='complete'&&(document.title.includes('0.19')||document.title.includes('0.20'))&&!!navigator.serviceWorker?.controller&&typeof parseReceipt==='function'"),'offline reload',25000);
+  await eventually(()=>evaluate("document.readyState==='complete'&&document.title.includes('0.19')&&!!navigator.serviceWorker?.controller&&typeof parseReceipt==='function'"),'offline reload',25000);
   await evaluate("(async()=>{const c=document.createElement('canvas');c.width=1000;c.height=550;const x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,c.width,c.height);x.fillStyle='black';x.font='42px monospace';['CAFE PRUEBA','Cafe       4.00','Pan        6.00','Subtotal  10.00','Total     10.00'].forEach((s,i)=>x.fillText(s,55,75+i*84));const b=await new Promise(r=>c.toBlob(r,'image/png'));const d=new DataTransfer();d.items.add(new File([b],'synthetic.png',{type:'image/png'}));const input=document.getElementById('photo');input.files=d.files;input.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('scan').click();return true;})()");
-  await eventually(async()=>await idle()&&(await status()).includes('Escaneo completado'),'offline PP-OCR',120000);
+  await eventually(async()=>await idle()&&(await status()).includes('procesadas'),'offline OCR',120000);
   const result=await evaluate("({raw:document.getElementById('raw').value,parsed:parseReceipt(document.getElementById('raw').value),violations:window.__cjViolations})");
   assert.equal(result.parsed.sub,1000,JSON.stringify(result));assert.equal(result.parsed.total,1000,JSON.stringify(result));assert.equal(result.parsed.items.reduce((s,x)=>s+x.price,0),1000,JSON.stringify(result));assert.deepEqual(result.violations,[]);
   console.log('Real OCR after offline reload: synthetic receipt subtotal and total 10.00');
-  // Verify fallback after a fresh dual-engine preparation, without network.
-  // Corrupt one advanced executable each time so the real adapter selects Tesseract.
-  const advancedURL=url+'vendor/ppocr/assets/ort/ort.wasm.min.js';
-  const corruptAdvanced=()=>evaluate("(async()=>{const c=await caches.open("+JSON.stringify(advancedCache)+"),u="+JSON.stringify(advancedURL)+",r=await c.match(u);if(!window.__advancedOriginal)window.__advancedOriginal=new Uint8Array(await r.arrayBuffer());const b=window.__advancedOriginal.slice();b[0]^=1;await c.put(u,new Response(b));return true;})()");
-  await corruptAdvanced();
-  await evaluate("document.getElementById('scan').click();true");
-  await eventually(async()=>await idle()&&(await status()).includes('Falló la integridad del motor avanzado'),'offline Tesseract fallback',120000);
-  const backup=await evaluate("({raw:document.getElementById('raw').value,parsed:parseReceipt(document.getElementById('raw').value)})");
-  assert.ok((await status()).includes('procesadas'),'backup must actually complete');
-  assert.equal(backup.parsed.total,1000);assert.equal(backup.parsed.sub,1000);assert.equal(backup.parsed.items.reduce((s,x)=>s+x.price,0),1000);
-  console.log('Offline Tesseract fallback works after a clean dual-engine preparation');
-  const raw=backup.raw;
-  // Tamper each already verified cached Tesseract resource with the advanced engine forced unavailable. Runtime must fail closed.
+  const raw=result.raw;
+  // Tamper each already verified cached resource. Runtime must fail closed.
   for(const name of ['tesseract.min.js','worker.min.js','CORE','eng.traineddata.gz','spa.traineddata.gz']){
-   await corruptAdvanced();
    await evaluate("(async()=>{const name="+JSON.stringify(name)+"==='CORE'?selectedOCRCore():"+JSON.stringify(name)+";const c=await caches.open(ocrCacheName()),u=ocrAssetURL(name),r=await c.match(u),bytes=new Uint8Array(await r.arrayBuffer());window.__cjRestore={u,bytes:bytes.slice()};bytes[0]^=1;await c.put(u,new Response(bytes));document.getElementById('scan').click();return true;})()");
    await eventually(async()=>await idle()&&(await status()).includes('No se pudo verificar el motor OCR'),'tampered '+name,15000);
    assert.equal(await evaluate("document.getElementById('raw').value"),raw,'tamper cannot alter receipt');
    await evaluate("(async()=>{const c=await caches.open(ocrCacheName()),r=window.__cjRestore;await c.put(r.u,new Response(r.bytes,{headers:{'Content-Type':r.u.endsWith('.js')?'text/javascript':'application/octet-stream'}}));delete window.__cjRestore;return true;})()");
    console.log('Rejected modified '+name);
   }
-  await evaluate("(async()=>{const c=await caches.open("+JSON.stringify(advancedCache)+");await c.put("+JSON.stringify(advancedURL)+",new Response(window.__advancedOriginal));delete window.__advancedOriginal;return true;})()");
-  assert.deepEqual(await evaluate('window.__cjViolations'),[]);
   assert.ok(requests.filter(u=>/^https?:\/\//.test(u)).every(u=>u.startsWith(origin+'/')),'external request '+JSON.stringify(requests.filter(u=>/^https?:\/\//.test(u)&&!u.startsWith(origin+'/'))));
   assert.deepEqual(errors,[]);console.log('Real Chromium smoke: offline OCR, integrity, slow download and CSP passed.');
  }finally{if(ws)ws.close();proc.kill('SIGTERM');if(server.listening){server.closeAllConnections();server.close();}await sleep(300);fs.rmSync(profile,{recursive:true,force:true});}
