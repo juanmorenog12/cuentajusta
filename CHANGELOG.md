@@ -1,3 +1,8 @@
+# Billocate v0.20 Beta 1.20 · 2026-12-17
+
+- Offer explicit grouping of adjacent unit price details when printed amounts reconcile. Keep the original on cancellation and require Smart Review on acceptance.
+- Public reference build based on Beta 1.19. No BLC weights or training materials.
+
 # v0.20 alpha 10 — development benchmark safety candidate
 
 - Recognize guarded financial aliases, explicit reverse-position tax and reconciled tax tables; reject untrusted payment/header-to-product associations.
